@@ -157,3 +157,4 @@ Route::get('hall-inventory-create', 'Api\HallBookingApiController@createInventor
 Route::get('ticketing-booking', 'ExternalApiController@ticketsBookingApi');
 Route::get('tour-booking', 'ExternalApiController@tourBookingApi');
 Route::get('hotel-booking', 'ExternalApiController@hotelBookingApi');
+Route::get('conf-hall-booking', 'ExternalApiController@confHallBookingApi');
