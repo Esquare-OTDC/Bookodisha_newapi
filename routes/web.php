@@ -627,7 +627,7 @@ Route::get('/smtp-test', function () {
 
     try {
         Mail::raw('SMTP is working fine!', function ($message) {
-            $message->to('santoshmishra196@gmail.com')
+            $message->to('gunanidhi.sahoo@estpl.in')
                     ->subject('SMTP Test Mail');
         });
 

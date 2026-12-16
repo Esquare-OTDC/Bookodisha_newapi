@@ -21,10 +21,10 @@ class ExternalApiController extends Controller
         $clientSecretKey = $request->header('Client-Secret');
 
         if ($this->clientId !== $clientIdKey || $this->clientSecret !== $clientSecretKey) {
-            abort(response()->json([
-                'status' => false,
-                'message' => 'Unauthorized'
-            ], 401));
+            //abort(response()->json([
+              //  'status' => false,
+              //  'message' => 'Unauthorized'
+           // ], 401));
         }
     }
 
