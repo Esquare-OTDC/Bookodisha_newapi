@@ -682,6 +682,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                 $closed = "Open";
@@ -788,6 +790,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                         }
                     }
@@ -1635,6 +1639,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -1711,6 +1717,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -2445,6 +2453,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                 $InvRateplanData = CtpRatePlans::where(['room_type_code' => $HotelRoom->ctp_room_id])->first();
@@ -7554,6 +7564,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('add_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'rate', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('add_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'rate', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                             }
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
@@ -7891,6 +7903,8 @@ class HotelController extends Controller
                                                         </AvailRateUpdate>
                                                     </AvailRateUpdateRQ>';
                                         DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                        DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                                     }
                                     if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                         $BlockedMmt = BlockedMmtInventory::where('hotel_id', $MasterHotel->id)
@@ -7976,6 +7990,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
                             $InvRateplanData = CtpRatePlans::where(['room_type_code' => $HotelRoom->ctp_room_id])->first();
@@ -9060,6 +9076,8 @@ class HotelController extends Controller
                                         </AvailRateUpdate>
                                     </AvailRateUpdateRQ>';
                         DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('offline_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                        DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('offline_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                     }
                     if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
                         $closed = "Open";
@@ -11053,6 +11071,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('cancel_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('cancel_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && $OrderMaster->book_from != 'blocked') {
                                 $closed = "Open";
@@ -11159,6 +11179,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('shift_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('shift_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -12113,6 +12135,8 @@ class HotelController extends Controller
                                                     </AvailRateUpdate>
                                                 </AvailRateUpdateRQ>';
                                     DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                    DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                                 }
                                 if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                     $closed = "Open";
@@ -14153,6 +14177,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $value->id ."', '". $value->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') ."', 'rate', '". $total_available ."', '". $date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $value->id ."', '". $value->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') ."', 'rate', '". $total_available ."', '". $date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($value->ctp_room_id)) {
                             $closed = "Open";
@@ -14334,6 +14360,8 @@ class HotelController extends Controller
                                                     </AvailRateUpdate>
                                                 </AvailRateUpdateRQ>';
                                     DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('custom_inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $value->id ."', '". $value->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $total_available ."', '". $date ."')");
+
+                                    DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('custom_inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $value->id ."', '". $value->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $total_available ."', '". $date ."')");
                                 }
                                 if (!empty($MasterHotel->ctp_hotel_id) && !empty($value->ctp_room_id)) {
                                     $closed = "Open";

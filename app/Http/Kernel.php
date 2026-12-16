@@ -75,5 +75,6 @@ class Kernel extends HttpKernel
         'integration' =>\App\Http\Middleware\CheckIntegrationAccess::class,
         'merchandise' =>\App\Http\Middleware\CheckMerchandiseAccess::class,
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
+        'YatraDhamAccess' => \App\Http\Middleware\YatraDhamAccess::class,
     ];
 }

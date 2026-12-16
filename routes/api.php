@@ -158,3 +158,16 @@ Route::get('ticketing-booking', 'ExternalApiController@ticketsBookingApi');
 Route::get('tour-booking', 'ExternalApiController@tourBookingApi');
 Route::get('hotel-booking', 'ExternalApiController@hotelBookingApi');
 Route::get('conf-hall-booking', 'ExternalApiController@confHallBookingApi');
+
+// YatraDham API Routes
+Route::group(['prefix' => 'yatra-dham'], function () {
+    Route::get('/', 'YatraDham\YatraController@index');
+    Route::post('update-booking-status', 'YatraDham\YatraController@updateBookingStatus')->middleware('YatraDhamAccess');
+    Route::post('check-inventory', 'YatraDham\YatraController@checInventoryHotel')->middleware('YatraDhamAccess');
+    Route::get('get-cancel-policy', 'YatraDham\YatraController@getCancellationPolicy')->middleware('YatraDhamAccess');
+    Route::get('get-room-inventory', 'YatraDham\YatraController@getRoomInventory')->middleware('YatraDhamAccess');
+
+    // cron job routes
+    Route::get('update-inventory', 'YatraDham\YatraController@yatraDhamUpdates');
+    Route::get('hotel-rooms-details', 'YatraDham\YatraController@getHotelRoomsDetails');
+});

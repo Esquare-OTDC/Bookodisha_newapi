@@ -95,6 +95,9 @@ Route::group(['middleware' => ['auth', 'hotel']], function() {
     Route::post('room-edit-request', 'HotelController@roomEditRequest')->name('room-edit-request');
     Route::get('hotel-availability', 'HotelController@hotelAvailability')->name('hotel-availability');
 
+    Route::get('hotel-yatra-report', 'IntegrationController@hotelYatraReport')->name('hotel-yatra-report');
+    Route::post('yatra-oprsn', 'IntegrationController@yatraOprsn')->name('yatra-oprsn');
+
     // Rooom Amenities
     Route::get('room-attribute', 'HotelController@roomAttribute')->name('room-attribute');
     Route::post('room-attribute-add-request', 'HotelController@roomAttributeAddRequest')->name('room-attribute-add-request');
