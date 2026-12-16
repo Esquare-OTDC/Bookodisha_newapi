@@ -986,6 +986,8 @@ class IntegrationController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_mmt_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_yatra_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && ($BlockedData->platform == 'all' || $BlockedData->platform == 'cleartrip')) {
                                 $CtpRateplanData = CtpRatePlans::where(['room_type_code' => $HotelRoom->ctp_room_id])->first();
@@ -1663,6 +1665,8 @@ class IntegrationController extends Controller
                                         </AvailRateUpdate>
                                     </AvailRateUpdateRQ>';
                         DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('mmt_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $total_available ."', '". date("Y-m-d", strtotime($tmp_date)) ."')");
+
+                        DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('yatra_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $total_available ."', '". date("Y-m-d", strtotime($tmp_date)) ."')");
                     }
                     if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($CtpRateplanData) && ($request->platform == 'all' || $request->platform == 'cleartrip')) {
                         $Xml = '<OTA_HotelAvailNotifRQ xmlns="http://www.opentravel.org/OTA/2003/05" Version="1.0" EchoToken="1234">
@@ -2003,5 +2007,720 @@ class IntegrationController extends Controller
 
         echo json_encode($output);
         exit;
+    }
+    /**
+     * Display the YatraDham booking report filtered by hotel and date range.
+     */
+    public function hotelYatraReport(Request $request)
+    {
+        if (!(parent::checkViewPrivilege(90))) {
+            Session::flash('success', 'You are not autherised to view this page.');
+            return redirect()->back();
+        }
+        $vender_id = 0;
+        $MasterHotelQuery = MasterHotel::where('yatra_hotel_id', '!=', '');
+        if (Auth::user()->access_type == 'vendor') {
+            $vender_id = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor_id;
+            $MasterHotelQuery->where('vender_id', $vender_id);
+            if (Auth::user()->role == 3) {
+                $SubuserAccess = SubuserAccess::where(['user_id' => Auth::user()->id, 'service' => 'hotel'])->pluck('service_id', 'id')->toArray();
+                if (!empty($SubuserAccess)) {
+                    $MasterHotelQuery->whereIn('id', array_values($SubuserAccess));
+                }
+            }
+        }
+        $MasterHotel = $MasterHotelQuery->pluck('name', 'id')->toArray();
+
+        $start_date = date("Y-m-d", strtotime('-30 Days'));
+        if ($vender_id == 3) {
+            $start_date = $this->ecoStartDate;
+        }
+        $end_date = date("Y-m-d");
+        $HotelId = 0;
+        $filterType = 'booking_date';
+
+        if (isset($_GET['check_date']) && isset($_GET['hotel_id']) && isset($_GET['filter_type'])) {
+            $HotelId = $_GET['hotel_id'];
+            $HotelList = ($HotelId != 0 && isset($MasterHotel[$HotelId]))
+                ? [$HotelId => $MasterHotel[$HotelId]]
+                : $MasterHotel;
+
+            $check_date = explode(' - ', $_GET['check_date']);
+            $start_date = date("Y-m-d", strtotime($check_date[0]));
+            $end_date = date("Y-m-d", strtotime($check_date[1]));
+            $filterType = ($_GET['filter_type'] == 'start_date') ? 'start_date' : 'booking_date';
+            $hotelIds = array_keys($HotelList);
+        } else {
+            $hotelIds = array_keys($MasterHotel);
+        }
+
+        $MisHotelData = $this->fetchOtaReportOrders('yatra_order_masters', $hotelIds, $filterType, $start_date, $end_date);
+
+        return view('Integration.hotel-yatra-report', compact('MisHotelData', 'start_date', 'end_date', 'HotelId', 'MasterHotel', 'filterType'));
+    }
+    /**
+     * Handle AJAX export/print operations for YatraDham booking reports.
+     */
+    public function yatraOprsn(Request $request)
+    {
+        if (!(parent::checkWritePrivilege(90))) {
+            echo json_encode([
+                'status' => 0,
+                'message' => 'You are not autherised to do this operation.',
+            ]);
+            exit;
+        }
+
+        $MasterHotelQuery = MasterHotel::where('yatra_hotel_id', '!=', '');
+        if (Auth::user()->access_type == 'vendor') {
+            $vender_id = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor_id;
+            $MasterHotelQuery->where('vender_id', $vender_id);
+            if (Auth::user()->role == 3) {
+                $SubuserAccess = SubuserAccess::where(['user_id' => Auth::user()->id, 'service' => 'hotel'])->pluck('service_id', 'id')->toArray();
+                if (!empty($SubuserAccess)) {
+                    $MasterHotelQuery->whereIn('id', array_values($SubuserAccess));
+                }
+            }
+        }
+        $hotelId = $request->hotel_id;
+        if (!empty($hotelId) && $hotelId != 0) {
+            $MasterHotelQuery->where('id', $hotelId);
+        }
+        $MasterHotel = $MasterHotelQuery->pluck('id')->toArray();
+
+        $check_date = explode(' - ', $request->filter_date);
+        $start_date = date("Y-m-d", strtotime($check_date[0]));
+        $end_date = date("Y-m-d", strtotime($check_date[1]));
+        $filterType = ($request->filter_type == 'start_date') ? 'start_date' : 'booking_date';
+
+        $responce = [];
+
+        if ($request->request_type == 'print_yatra_report') {
+            $MisHotelData = $this->fetchOtaReportOrders('yatra_order_masters', $MasterHotel, $filterType, $start_date, $end_date);
+
+            $html = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><title>Odisha Tourism</title></head><body style="color:#000;"><div style="margin:0 auto; width:760px; padding-left:10px; padding-right:10px; padding-bottom:10px; padding-top:10px; border:1px solid #333; border-radius: 4px; background:#fff;">';
+            foreach ($MisHotelData as $val) {
+                $html .= '<table width="100%" border="0" cellspacing="0" cellpadding="0" style="border:1px solid #000; border-radius: 4px; margin-bottom: 20px;">
+                    <tr><th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;" colspan="12"><h2>Yatra Bookings - ' . $val['name'] . ' (' . date("d-M-Y", strtotime($start_date)) . ' - ' . date("d-M-Y", strtotime($end_date)) . ')</h2></th></tr>
+                    <tr><th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Booking ID</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Booking Date</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Guest</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Room Details</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Check In</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Check Out</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Nights</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Total Amount</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Booking Source</strong></th>
+                    <th align="center" valign="top" style="color:#000;border-right:1px solid #000; border-bottom:1px solid #000;padding:5px;"><strong>Booking Status</strong></th></tr>';
+                foreach ($val['data'] as $details) {
+                    $status = ($details['status'] == 'Cancelled') ? 'Cancelled<br>(' . date("d-M-Y", strtotime($details['cancel_date'])) . ')' : 'Confirmed';
+                    $html .= '<tr style="font-size:14px;">
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['invoice_id'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['book_date'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['guest_name'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['rooms'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d/M/Y", strtotime($details['check_in'])) . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d/M/Y", strtotime($details['check_out'])) . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['nights'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['total_amount'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $details['order_type'] . '</td>
+                        <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $status . '</td></tr>';
+                }
+                $html .= '</table>';
+            }
+            $html .= '</div></body></html>';
+
+            $file = 'documents/Yatra_booking_report_' . date("d-m-Y h-i-s") . '.pdf';
+            $pdfname = public_path($file);
+            PDF::loadHTML(html_entity_decode($html))->save($pdfname);
+            $responce['status'] = 1;
+            $responce['file_path'] = $file;
+        } elseif ($request->request_type == 'export_yatra_report') {
+            $MisHotelData = $this->fetchOtaReportOrders('yatra_order_masters', $MasterHotel, $filterType, $start_date, $end_date);
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $total_column = 10;
+            $i = 1;
+            foreach ($MisHotelData as $val) {
+                $sheet->mergeCellsByColumnAndRow(1, $i, $total_column, $i);
+                $sheet->setCellValueByColumnAndRow(1, $i, 'Yatra Bookings - ' . $val['name'] . ' (' . date("d-M-Y", strtotime($start_date)) . ' - ' . date("d-M-Y", strtotime($end_date)) . ')');
+                $i++;
+
+                $sheet->setCellValueByColumnAndRow(1, $i, 'Booking ID');
+                $sheet->setCellValueByColumnAndRow(2, $i, 'Booking date');
+                $sheet->setCellValueByColumnAndRow(3, $i, 'Guest');
+                $sheet->setCellValueByColumnAndRow(4, $i, 'Room Details');
+                $sheet->setCellValueByColumnAndRow(5, $i, 'Check In');
+                $sheet->setCellValueByColumnAndRow(6, $i, 'Check Out');
+                $sheet->setCellValueByColumnAndRow(7, $i, 'Nights');
+                $sheet->setCellValueByColumnAndRow(8, $i, 'Total Amount');
+                $sheet->setCellValueByColumnAndRow(9, $i, 'Booking Source');
+                $sheet->setCellValueByColumnAndRow(10, $i, 'Booking Status');
+                $i++;
+
+                foreach ($val['data'] as $details) {
+                    $status = ($details['status'] == 'Cancelled') ? 'Cancelled (' . date("d-M-Y", strtotime($details['cancel_date'])) . ')' : 'Confirmed';
+                    $sheet->setCellValueByColumnAndRow(1, $i, $details['invoice_id']);
+                    $sheet->setCellValueByColumnAndRow(2, $i, $details['book_date']);
+                    $sheet->setCellValueByColumnAndRow(3, $i, $details['guest_name']);
+                    $sheet->setCellValueByColumnAndRow(4, $i, $details['rooms']);
+                    $sheet->setCellValueByColumnAndRow(5, $i, date("d/m/Y", strtotime($details['check_in'])));
+                    $sheet->setCellValueByColumnAndRow(6, $i, date("d/m/Y", strtotime($details['check_out'])));
+                    $sheet->setCellValueByColumnAndRow(7, $i, $details['nights']);
+                    $sheet->setCellValueByColumnAndRow(8, $i, $details['total_amount']);
+                    $sheet->setCellValueByColumnAndRow(9, $i, $details['order_type']);
+                    $sheet->setCellValueByColumnAndRow(10, $i, $status);
+                    $i++;
+                }
+                $i++;
+            }
+
+            $file_name = 'documents/Yatra_booking_report_' . date("d-m-Y h-i-s") . '.xlsx';
+            $writer = new Xlsx($spreadsheet);
+            $writer->save(public_path($file_name));
+
+            $responce['status'] = 1;
+            $responce['file_path'] = $this->site . $file_name;
+        } elseif ($request->request_type == 'export_yatra_sales_report') {
+            $salesFilterType = ($request->filter_type == 'booking_date') ? 'created_at' : 'start_date';
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->mergeCellsByColumnAndRow(1, 1, 3, 1);
+            $sheet->setCellValueByColumnAndRow(1, 1, 'Yatra Sales Report as on (' . date("d-m-Y h:i a") . ')');
+            $sheet->setCellValueByColumnAndRow(1, 2, 'Unit Name');
+            $sheet->setCellValueByColumnAndRow(2, 2, 'Booking Source');
+            $sheet->setCellValueByColumnAndRow(3, 2, 'Room Nights');
+            $i = 3;
+            $grand_total = 0;
+
+            foreach ($MasterHotel as $hId) {
+                $Orders = DB::table('yatra_order_masters')
+                    ->select('service_name', 'booking_vendor_name', DB::raw('SUM(DATEDIFF(end_date, start_date) * total_rooms) as roomNights'))
+                    ->where(['status' => 'confirmed', 'fetch_status' => 1, 'service_name_id' => $hId])
+                    ->whereBetween($salesFilterType, [$start_date . ' 00:00:00', $end_date . ' 23:59:59'])
+                    ->groupBy('booking_vendor_name')
+                    ->get();
+                $unit_total = 0;
+                if (!empty($Orders->toArray())) {
+                    foreach ($Orders as $data) {
+                        $unit_total += $data->roomNights;
+                        $sheet->setCellValueByColumnAndRow(1, $i, $data->service_name);
+                        $sheet->setCellValueByColumnAndRow(2, $i, $data->booking_vendor_name);
+                        $sheet->setCellValueByColumnAndRow(3, $i, $data->roomNights);
+                        $i++;
+                    }
+                    $sheet->mergeCellsByColumnAndRow(1, $i, 2, $i);
+                    $sheet->setCellValueByColumnAndRow(1, $i, 'UNIT TOTAL');
+                    $sheet->setCellValueByColumnAndRow(3, $i, $unit_total);
+                    $i++;
+                }
+                $grand_total += $unit_total;
+            }
+            $sheet->mergeCellsByColumnAndRow(1, $i, 2, $i);
+            $sheet->setCellValueByColumnAndRow(1, $i, 'GRAND TOTAL');
+            $sheet->setCellValueByColumnAndRow(3, $i, $grand_total);
+
+            $file_name = 'documents/Yatra_sales_report_' . date("d-m-Y h-i-s") . '.xlsx';
+            $writer = new Xlsx($spreadsheet);
+            $writer->save(public_path($file_name));
+
+            $responce['status'] = 1;
+            $responce['file_path'] = $this->site . $file_name;
+        }
+
+        echo json_encode($responce);
+        exit;
+    }
+
+    /**
+     * Fetch and format OTA order rows grouped by hotel for reporting views/exports.
+     */
+    private function fetchOtaReportOrders($table, array $hotelIds, $filterType, $startDate, $endDate)
+    {
+        $misHotelData = [];
+        if (empty($hotelIds)) {
+            return $misHotelData;
+        }
+
+        $orders = DB::table($table)
+            ->whereIn('service_name_id', $hotelIds)
+            ->whereBetween($filterType, [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+            ->orderBy('booking_date', 'DESC')
+            ->get();
+
+        foreach ($orders as $value) {
+            $rooms = $value->total_rooms . ' ' . $value->RoomTypeName;
+            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+            $days = round($difference / (60 * 60 * 24));
+            $night = ($days == 0) ? 1 : $days;
+            $status = ($value->status == 'cancelled') ? 'Cancelled' : 'Confirmed';
+            $link = !empty($value->invoice) ? 1 : 0;
+
+            $misHotelData[$value->service_name_id]['data'][] = [
+                'link' => $link,
+                'invoice_id' => $value->order_id,
+                'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                'oderID' => $value->id,
+                'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                'guest_name' => $value->customer_name,
+                'guest_phone' => $value->customer_phone,
+                'guest_email' => $value->customer_email,
+                'unit_name' => $value->service_name,
+                'rooms' => $rooms,
+                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                'nights' => $night,
+                'total_amount' => $value->total_order_price,
+                'order_type' => $value->booking_vendor_name,
+                'status' => $status,
+                'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                'book_from' => ($table === 'yatra_order_masters') ? 'ota_yatra' : 'ota',
+            ];
+            $misHotelData[$value->service_name_id]['name'] = $value->service_name;
+        }
+
+        return $misHotelData;
+    }
+
+    /**
+     * Display the YatraDham booking synchronization page.
+     */
+    public function yatraBookingSync()
+    {
+        if (!(parent::checkViewPrivilege(90))) {
+            Session::flash('success', 'You are not autherised to view this page.');
+            return redirect()->back();
+        }
+
+        $MasterHotels = $this->getAuthorizedYatraHotelsQuery()
+            ->select('id', 'name', 'yatra_hotel_id')
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $fromDate = date('Y-m-d');
+        $toDate = date('Y-m-d');
+
+        return view('Integration.yatra-booking-sync', compact('MasterHotels', 'fromDate', 'toDate'));
+    }
+
+    /**
+     * Fetch bookings from YatraDham Booking List API and synchronize missing orders & inventory logs.
+     */
+    public function syncYatraBookings(Request $request)
+    {
+        if (!(parent::checkWritePrivilege(90))) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'You are not autherised to do this operation.',
+            ]);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'hotelCode' => 'required|string',
+            'from_date' => 'required|date_format:Y-m-d',
+            'to_date' => 'required|date_format:Y-m-d|after_or_equal:from_date',
+            'data_type' => 'required|in:booking',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 0,
+                'message' => $validator->errors()->first(),
+            ]);
+        }
+
+        $MasterHotel = $this->getAuthorizedYatraHotelsQuery()
+            ->where('yatra_hotel_id', $request->hotelCode)
+            ->first();
+
+        if (empty($MasterHotel) || empty($MasterHotel->yatra_hotel_id)) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Selected hotel was not found or does not have a Yatra hotel ID mapped.',
+            ]);
+        }
+
+        $endpoint = env('YDROOMS_BOOKING_LIST_URL', 'https://li.ydrooms.space/api/otdc/get_inv_booking_data');
+        $apiKey = env('YDROOMS_API_KEY', 'a480459a8f467d6e211b8b5cm');
+        $verifySsl = (bool) env('YDROOMS_VERIFY_SSL', env('APP_ENV') !== 'local');
+
+        $payload = [
+            'hotelCode' => (string) $MasterHotel->yatra_hotel_id,
+            'from_date' => $request->from_date,
+            'to_date' => $request->to_date,
+            'data_type' => $request->data_type,
+        ];
+
+        try {
+            $apiResponse = Http::withOptions([
+                'verify' => $verifySsl,
+            ])->withHeaders([
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'X-API-Key' => $apiKey,
+            ])->timeout(30)->post($endpoint, $payload);
+
+            $body = $apiResponse->json();
+            if (!is_array($body)) {
+                $body = json_decode($apiResponse->body(), true);
+            }
+        } catch (\Throwable $e) {
+            Log::error('YDRooms booking sync API exception', [
+                'payload' => $payload,
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'status' => 0,
+                'message' => 'Failed to connect to Yatra Booking API: ' . $e->getMessage(),
+            ]);
+        }
+
+        $isSuccess = isset($apiResponse) && $apiResponse->successful()
+            && isset($body['SuccessRS'])
+            && (($body['SuccessRS']['status'] ?? '') === 'success' || (int) ($body['SuccessRS']['code'] ?? 0) === 200);
+
+        if (!$isSuccess) {
+            $errMsg = isset($body['ErrorRS'])
+                ? trim((!empty($body['ErrorRS']['Code']) ? '[' . $body['ErrorRS']['Code'] . '] ' : '') . ($body['ErrorRS']['Description'] ?? 'Unknown YDRooms API error.'))
+                : ($body['SuccessRS']['message'] ?? 'HTTP ' . $apiResponse->status() . ' response from YDRooms API.');
+
+            return response()->json([
+                'status' => 0,
+                'message' => $errMsg,
+            ]);
+        }
+
+        $bookingsData = $body['SuccessRS']['data'] ?? [];
+        if (isset($bookingsData['Booking'])) {
+            $bookingsData = [$bookingsData];
+        }
+
+        $insertedCount = 0;
+        $skippedCount = 0;
+        $failedCount = 0;
+        $results = [];
+
+        foreach ($bookingsData as $item) {
+            $orderDetailsData = isset($item['Booking']) ? $item : ['Booking' => $item];
+            $booking = $orderDetailsData['Booking'] ?? [];
+            $orderId = $booking['Id'] ?? '';
+
+            if (empty($orderId)) {
+                $failedCount++;
+                continue;
+            }
+
+            $exists = DB::table('yatra_order_masters')->where('order_id', $orderId)->exists();
+            if ($exists) {
+                $skippedCount++;
+                $results[] = [
+                    'order_id' => $orderId,
+                    'guest_name' => $booking['GuestName'] ?? '',
+                    'room_type' => $booking['RoomTypeName'] ?? '',
+                    'check_in' => $booking['CheckInDate'] ?? '',
+                    'check_out' => $booking['CheckoutDate'] ?? '',
+                    'price' => $booking['Price'] ?? '0',
+                    'sync_status' => 'Already Exists (Skipped)',
+                ];
+                continue;
+            }
+
+            try {
+                $this->insertSyncedYatraBooking($MasterHotel, $orderDetailsData, $booking);
+                $insertedCount++;
+                $results[] = [
+                    'order_id' => $orderId,
+                    'guest_name' => $booking['GuestName'] ?? '',
+                    'room_type' => $booking['RoomTypeName'] ?? '',
+                    'check_in' => $booking['CheckInDate'] ?? '',
+                    'check_out' => $booking['CheckoutDate'] ?? '',
+                    'price' => $booking['Price'] ?? '0',
+                    'sync_status' => 'Inserted & Logged',
+                ];
+            } catch (\Throwable $e) {
+                $failedCount++;
+                Log::error('Error syncing Yatra booking', [
+                    'order_id' => $orderId,
+                    'error' => $e->getMessage(),
+                ]);
+                $results[] = [
+                    'order_id' => $orderId,
+                    'guest_name' => $booking['GuestName'] ?? '',
+                    'room_type' => $booking['RoomTypeName'] ?? '',
+                    'check_in' => $booking['CheckInDate'] ?? '',
+                    'check_out' => $booking['CheckoutDate'] ?? '',
+                    'price' => $booking['Price'] ?? '0',
+                    'sync_status' => 'Failed: ' . $e->getMessage(),
+                ];
+            }
+        }
+
+        return response()->json([
+            'status' => 1,
+            'message' => "Synchronization complete. Fetched: " . count($bookingsData) . ", Inserted: {$insertedCount}, Skipped: {$skippedCount}, Failed: {$failedCount}.",
+            'summary' => [
+                'total' => count($bookingsData),
+                'inserted' => $insertedCount,
+                'skipped' => $skippedCount,
+                'failed' => $failedCount,
+            ],
+            'data' => $results,
+        ]);
+    }
+
+    /**
+     * Build a MasterHotel query scoped to hotels with a Yatra hotel ID and current user permissions.
+     */
+    private function getAuthorizedYatraHotelsQuery()
+    {
+        $query = MasterHotel::where('yatra_hotel_id', '!=', '')
+            ->whereNotNull('yatra_hotel_id');
+
+        if (Auth::user()->access_type == 'vendor') {
+            $venderId = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor_id;
+            $query->where('vender_id', $venderId);
+            if (Auth::user()->role == 3) {
+                $subuserAccess = SubuserAccess::where(['user_id' => Auth::user()->id, 'service' => 'hotel'])
+                    ->pluck('service_id', 'id')
+                    ->toArray();
+                if (!empty($subuserAccess)) {
+                    $query->whereIn('id', array_values($subuserAccess));
+                }
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Insert a newly fetched Yatra booking into yatra_order_masters, update inventory, and log to yatra_availability_logs with status 0.
+     */
+    private function insertSyncedYatraBooking(MasterHotel $masterHotel, array $orderDetailsData, array $booking)
+    {
+        $orderMaster = [];
+        $orderMaster['VendorBookingId'] = $booking['VendorBookingId'] ?? $booking['Id'];
+        $orderMaster['start_date'] = date('Y-m-d', strtotime($booking['CheckInDate']));
+        $orderMaster['end_date'] = date('Y-m-d', strtotime($booking['CheckoutDate']));
+        $orderMaster['booking_date'] = !empty($booking['BookingDate']) ? date('Y-m-d H:i:s', strtotime($booking['BookingDate'])) : now();
+        $orderMaster['total_rooms'] = (int) ($booking['NumberofRooms'] ?? 1);
+        $orderMaster['NumberOfNights'] = (int) ($booking['NumberOfNights'] ?? 1);
+        $orderMaster['RoomTypeName'] = $booking['RoomTypeName'] ?? '';
+        $orderMaster['RoomTypeCode'] = $booking['RoomTypeCode'] ?? '';
+        $orderMaster['room_details'] = json_encode($booking['PriceDetails']['RoomBreakup'] ?? []);
+        $orderMaster['total_order_price'] = $booking['Price'] ?? 0;
+        $orderMaster['last_modified_time'] = !empty($booking['LastModifiedTime']) ? date('Y-m-d H:i:s', strtotime($booking['LastModifiedTime'])) : now();
+        $orderMaster['status'] = strtolower($booking['BookingStatus'] ?? 'confirmed');
+        $orderMaster['tax_payable_at_hotel'] = $booking['TaxPayableAtHotel'] ?? 'false';
+        $orderMaster['Contract_type'] = $booking['ContractType'] ?? '';
+
+        if (isset($booking['RoomStay']['Room']['Adult'])) {
+            $orderMaster['total_adults'] = (int) ($booking['RoomStay']['Room']['Adult'] ?? 0);
+            $orderMaster['total_child'] = (int) ($booking['RoomStay']['Room']['Child'] ?? 0);
+        } elseif (isset($booking['RoomStay']['Room']) && is_array($booking['RoomStay']['Room'])) {
+            $adult = 0;
+            $child = 0;
+            foreach ($booking['RoomStay']['Room'] as $occp) {
+                $adult += (int) ($occp['Adult'] ?? 0);
+                $child += (int) ($occp['Child'] ?? 0);
+            }
+            $orderMaster['total_adults'] = $adult;
+            $orderMaster['total_child'] = $child;
+        } else {
+            $orderMaster['total_adults'] = 0;
+            $orderMaster['total_child'] = 0;
+        }
+        $orderMaster['total_guests'] = $orderMaster['total_adults'] + $orderMaster['total_child'];
+        $guestData = ($orderMaster['total_child'] > 0)
+            ? $orderMaster['total_adults'] . ' adult , ' . $orderMaster['total_child'] . ' child'
+            : $orderMaster['total_adults'] . ' adult';
+
+        if ($orderMaster['status'] == 'confirmed') {
+            $orderMaster['response'] = json_encode($orderDetailsData);
+        } elseif ($orderMaster['status'] == 'cancelled') {
+            $orderMaster['cancel_response'] = json_encode($orderDetailsData);
+            $orderMaster['cancel_date'] = $orderMaster['last_modified_time'];
+        }
+
+        $yatraHotelVendor = DB::table('yatra_hotel_table')->where('hotel_code', $booking['HotelCode'] ?? $masterHotel->yatra_hotel_id)->first();
+        $orderMaster['vendor_id'] = !empty($yatraHotelVendor) ? $yatraHotelVendor->vendor_id : ($masterHotel->vender_id ?? 1);
+        $orderMaster['booking_vendor_name'] = $booking['BookingVendorName'] ?? 'YatraDham.Org';
+        $orderMaster['customer_name'] = $booking['GuestName'] ?? '';
+        $orderMaster['customer_email'] = $booking['GuestEmail'] ?? ($booking['GuestName'] ?? '');
+        $orderMaster['pay_at_hotel_flag'] = $booking['PayAtHotelFlag'] ?? 'false';
+        $orderMaster['service_name'] = $masterHotel->name;
+        $orderMaster['hotel_code'] = $booking['HotelCode'] ?? $masterHotel->yatra_hotel_id;
+        $orderMaster['order_id'] = $booking['Id'];
+        $orderMaster['refund_amount'] = $booking['BookingRefundAmount'] ?? 0;
+        $orderMaster['service_name_id'] = $masterHotel->id;
+
+        $roomCode = $orderMaster['RoomTypeCode'];
+        $hotelRoom = DB::table('hotel_rooms')
+            ->where('yatra_room_id', $roomCode)
+            ->where('hotel_id', $masterHotel->id)
+            ->first();
+
+        $dayData = $booking['PriceDetails']['DayRoomBreakup']['Day'] ?? [];
+        if (isset($dayData['@attributes']) || isset($dayData['Room'])) {
+            $daysList = [$dayData];
+        } elseif (is_array($dayData)) {
+            $daysList = $dayData;
+        } else {
+            $daysList = [];
+        }
+
+        $subTotal = 0;
+        $gst = 0;
+
+        DB::beginTransaction();
+        try {
+            foreach ($daysList as $day) {
+                $checkDate = !empty($day['@attributes']['date']) ? date('Y-m-d', strtotime($day['@attributes']['date'])) : $orderMaster['start_date'];
+                $roomsNode = $day['Room'] ?? [];
+                $isRoomList = isset($roomsNode[0]);
+                $roomsList = $isRoomList ? $roomsNode : (!empty($roomsNode) ? [$roomsNode] : []);
+
+                foreach ($roomsList as $roomItem) {
+                    $subTotal += (float) ($roomItem['OriginalNettAmount'] ?? 0) + (float) ($roomItem['Commission'] ?? 0);
+                    $gst += (float) ($roomItem['TaxAmount'] ?? 0);
+
+                    if (!empty($hotelRoom) && in_array($orderMaster['status'], ['confirmed', 'cancelled'])) {
+                        $number = $isRoomList ? 1 : max(1, (int) ($booking['NumberofRooms'] ?? 1));
+                        if ($orderMaster['status'] == 'confirmed') {
+                            DB::table('master_inventory')
+                                ->where('room_id', $hotelRoom->id)
+                                ->where('date', $checkDate)
+                                ->update([
+                                    'total_booked' => DB::raw("total_booked + {$number}"),
+                                    'total_available' => DB::raw("total_available - {$number}"),
+                                    'total_yatra_booking' => DB::raw("total_yatra_booking + {$number}"),
+                                    'updated_at' => now(),
+                                ]);
+                        } else {
+                            DB::table('master_inventory')
+                                ->where('room_id', $hotelRoom->id)
+                                ->where('date', $checkDate)
+                                ->update([
+                                    'total_booked' => DB::raw("total_booked - {$number}"),
+                                    'total_available' => DB::raw("total_available + {$number}"),
+                                    'total_yatra_booking' => DB::raw("total_yatra_booking - {$number}"),
+                                    'updated_at' => now(),
+                                ]);
+                        }
+                    }
+                }
+            }
+
+            if ($orderMaster['start_date'] == $orderMaster['end_date']) {
+                $days = 1;
+            } else {
+                $difference = strtotime($orderMaster['end_date']) - strtotime($orderMaster['start_date']);
+                $days = max(1, (int) round($difference / (60 * 60 * 24)));
+            }
+
+            if ($orderMaster['status'] == 'confirmed') {
+                $orderCountData = DB::table('yatra_order_masters')
+                    ->where('service_name_id', $orderMaster['service_name_id'])
+                    ->where('fetch_status', 1)
+                    ->selectRaw('COUNT(id) AS totalOrder')
+                    ->first();
+                $totalOrder = $orderCountData->totalOrder ?? 0;
+                $orderMaster['invoice_id'] = ($totalOrder == 0) ? $masterHotel->serial_prefix . 'Y01'  : $masterHotel->serial_prefix . 'Y0' . ((int) $totalOrder + 1);
+            }
+
+            if (!empty($hotelRoom) && in_array($orderMaster['status'], ['confirmed', 'cancelled'])) {
+                for ($i = 0; $i < $days; $i++) {
+                    $checkInDate = date('Y-m-d', strtotime($orderMaster['start_date'] . ' + ' . $i . ' days'));
+                    $masterInventory = DB::table('master_inventory')
+                        ->where('room_id', $hotelRoom->id)
+                        ->where('date', $checkInDate)
+                        ->first();
+
+                    if (!empty($masterHotel->yatra_hotel_id) && !empty($hotelRoom->yatra_room_id) && !empty($masterInventory)) {
+                        $closed = 'false';
+
+                        $fullBlockCount = DB::table('blocked_hotels')
+                            ->where('hotel_id', $masterHotel->id)
+                            ->where('block_date', $checkInDate)
+                            ->whereRaw('FIND_IN_SET(?, rooms)', [$hotelRoom->id])
+                            ->count();
+
+                        $blockedYatraCount = DB::table('blocked_yatra_inventory')
+                            ->where('hotel_id', $masterHotel->id)
+                            ->where('block_date', $checkInDate)
+                            ->where('rooms', $hotelRoom->id)
+                            ->where(function ($query) {
+                                $query->where('platform', 'all')
+                                    ->orWhere('platform', 'yatra');
+                            })
+                            ->count();
+
+                        if ($fullBlockCount > 0 || $blockedYatraCount > 0) {
+                            $closed = 'true';
+                        }
+
+                        $availableCount = ($masterInventory->total_available < 0) ? 0 : $masterInventory->total_available;
+                        $Xml = '<?xml version="1.0" encoding="UTF-8" ?>
+                                        <AvailRateUpdateRQ hotelCode="' . $masterHotel->yatra_hotel_id . '" timeStamp="' . time() . '">
+                                            <AvailRateUpdate locatorID="1">
+                                                <DateRange from="' . $checkInDate . '" to="' . $checkInDate . '"/>
+                                                <Availability code="' . $hotelRoom->yatra_room_id . '" count="' . $availableCount . '" closed="' . $closed . '" />
+                                            </AvailRateUpdate>
+                                        </AvailRateUpdateRQ>';
+
+                        DB::table('yatra_availability_logs')->insert([
+                            'request_source' => 'yatra_booking_sync',
+                            'vendor_id' => $masterHotel->vender_id,
+                            'hotel_id' => $masterHotel->id,
+                            'hotel_code' => $masterHotel->yatra_hotel_id,
+                            'room_id' => $hotelRoom->id,
+                            'room_code' => $hotelRoom->yatra_room_id,
+                            'request_data' => $Xml,
+                            'yatra_request_data' => json_encode($orderDetailsData),
+                            'status' => 0,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'request_type' => 'inventory',
+                            'quantity' => $availableCount,
+                            'date' => $masterInventory->date,
+                        ]);
+                    }
+                }
+            }
+
+            $orderMaster['sub_total_price'] = $subTotal;
+            $orderMaster['tax_amount'] = $gst;
+
+            $hotelInvoice = DB::table('email_templates')->where('ref_code', 'OTABookingToAdmin')->first();
+            if (!empty($hotelInvoice)) {
+                $bookingText = ($orderMaster['status'] == 'confirmed')
+                    ? 'A new booking from <b>' . $orderMaster['booking_vendor_name'] . '</b> received with following details.'
+                    : 'This booking from <b>' . $orderMaster['booking_vendor_name'] . '  cancelled</b>.';
+                $refundAmountHtml = ($orderMaster['status'] == 'confirmed')
+                    ? ''
+                    : '<tr><td>Refund Amount</td><td>: ' . number_format($orderMaster['refund_amount'], 2) . '</td></tr>';
+
+                $message = str_replace(
+                    ['~site_url~', '~bookingtext~', '~bookingid~', '~bookingsource~', '~bookingdate~', '~servicename~', '~roomdetails~', '~startdate~', '~enddate~', '~customername~', '~totalamount~', '~website_url~', '~mmtbookingid~', '~guestdata~', '~refundamount~'],
+                    [$this->site, $bookingText, $orderMaster['order_id'], $orderMaster['booking_vendor_name'], date('d-m-Y h:i a', strtotime($orderMaster['booking_date'])), $orderMaster['service_name'], $orderMaster['total_rooms'] . ' ' . $orderMaster['RoomTypeName'], date('d-m-Y', strtotime($orderMaster['start_date'])), date('d-m-Y', strtotime($orderMaster['end_date'])), $orderMaster['customer_name'], number_format((float) $orderMaster['total_order_price'], 2), $this->frontendUrl, $orderMaster['VendorBookingId'], $guestData, $refundAmountHtml],
+                    $hotelInvoice->source
+                );
+
+                if ($orderMaster['status'] == 'confirmed') {
+                    $orderMaster['invoice'] = $message;
+                } else {
+                    $orderMaster['cancel_voucher'] = $message;
+                }
+            }
+
+            $orderMaster['fetch_status'] = 1;
+            $orderMaster['created_at'] = now();
+            $orderMaster['updated_at'] = now();
+
+            DB::table('yatra_order_masters')->insert($orderMaster);
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 }

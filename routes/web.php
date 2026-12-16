@@ -95,6 +95,9 @@ Route::group(['middleware' => ['auth', 'hotel']], function() {
     Route::post('room-edit-request', 'HotelController@roomEditRequest')->name('room-edit-request');
     Route::get('hotel-availability', 'HotelController@hotelAvailability')->name('hotel-availability');
 
+    Route::get('hotel-yatra-report', 'IntegrationController@hotelYatraReport')->name('hotel-yatra-report');
+    Route::post('yatra-oprsn', 'IntegrationController@yatraOprsn')->name('yatra-oprsn');
+
     // Rooom Amenities
     Route::get('room-attribute', 'HotelController@roomAttribute')->name('room-attribute');
     Route::post('room-attribute-add-request', 'HotelController@roomAttributeAddRequest')->name('room-attribute-add-request');
@@ -114,7 +117,8 @@ Route::group(['middleware' => ['auth', 'hotel']], function() {
     Route::get('hotel-room-night-report', 'HotelController@hotelRoomNightReport')->name('hotel-room-night-report');
     Route::get('hotel-pax-report', 'HotelController@hotelPaxReport')->name('hotel-pax-report');
     Route::get('hotel-gst-report', 'HotelController@hotelGstReport')->name('hotel-gst-report');
-
+    #Route::get('yatra-booking-sync', 'IntegrationController@yatraBookingSync')->name('yatra-booking-sync');
+    #Route::post('yatra-booking-sync', 'IntegrationController@syncYatraBookings')->name('yatra-booking-sync-request');
     Route::get('inventory-comparison-report', 'HotelController@bookingComarisonReport')->name('inventory-comparison-report');
 
     // Hall Orders

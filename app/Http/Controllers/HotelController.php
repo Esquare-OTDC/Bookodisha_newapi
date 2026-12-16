@@ -41,6 +41,7 @@ use App\RoomAttributeValue;
 use App\PropertyAccount;
 use App\PaymentHistory;
 use App\MmtRatePlans;
+use App\BlockedYatraInventory;
 use App\BlockedMmtInventory;
 use App\HotelEstimate;
 use App\CleartripCredential;
@@ -682,6 +683,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                 $closed = "Open";
@@ -788,6 +791,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                         }
                     }
@@ -1635,6 +1640,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -1711,6 +1718,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -1917,6 +1926,14 @@ class HotelController extends Controller
                         if (!empty($MmtOrderMaster)) {
                             $MisData['data'][$checkDate][$key] += $MmtOrderMaster->totBook;
                         }
+                        $YatraOrderMaster = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                                    ->where(['service_name_id' => $key, 'status' => 'confirmed'])
+                                    ->where('booking_date', 'like', $checkDate .'%')
+                                    ->first();
+
+                        if (!empty($YatraOrderMaster)) {
+                            $MisData['data'][$checkDate][$key] += $YatraOrderMaster->totBook;
+                        }
                     }
                     $totalBook = 0;
                     $totalOrderMaster = OrderMaster::select(DB::raw("SUM(DATEDIFF(end_date, start_date) * total_rooms)as totBook"))
@@ -1925,6 +1942,13 @@ class HotelController extends Controller
                                 ->first();
                     if (!empty($totalOrderMaster->totBook)) {
                         $totalBook = $totalOrderMaster->totBook;
+                    }
+                    $totalYatraOrder = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                                ->where(['service_name_id' => $key, 'status' => 'confirmed'])
+                                ->whereBetween('booking_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                                ->first();
+                    if (!empty($totalYatraOrder->totBook)) {
+                        $totalBook += $totalYatraOrder->totBook;
                     }
 
                     $totalMmtOrder = DB::table("mmt_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
@@ -2031,6 +2055,14 @@ class HotelController extends Controller
                         if (!empty($MmtOrderMaster)) {
                             $MisData['data'][$checkDate][$key] += $MmtOrderMaster->totBook;
                         }
+                        $YatraOrderMaster = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                                    ->where(['service_name_id' => $key, 'status' => 'cancelled'])
+                                    ->where('cancel_date', 'like', $checkDate .'%')
+                                    ->first();
+
+                        if (!empty($YatraOrderMaster)) {
+                            $MisData['data'][$checkDate][$key] += $YatraOrderMaster->totBook;
+                        }
                     }
                     $totalBook = 0;
                     $totalOrderMaster = OrderMaster::select(DB::raw("SUM(DATEDIFF(end_date, start_date) * total_rooms)as totBook"))
@@ -2047,6 +2079,13 @@ class HotelController extends Controller
                                 ->first();
                     if (!empty($totalMmtOrder->totBook)) {
                         $totalBook += $totalMmtOrder->totBook;
+                    }
+                    $totalYatraOrder = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                                ->where(['service_name_id' => $key, 'status' => 'cancelled'])
+                                ->whereBetween('cancel_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                                ->first();
+                    if (!empty($totalYatraOrder->totBook)) {
+                        $totalBook += $totalYatraOrder->totBook;
                     }
                     $MisData['total'][$key] = $totalBook;
                     $MisData['hotels'][] = $value;
@@ -2293,6 +2332,58 @@ class HotelController extends Controller
                             $totalData[$val->service_name_id]['totalPax'] += $pax;
                         }
                     }
+                    $YatraOrderMaster = DB::table("yatra_order_masters")->where(['status' => 'confirmed'])
+                                    ->whereIn('service_name_id', array_keys($MasterHotel))
+                                    ->where('start_date', '<=', $checkDate)
+                                    ->where('end_date', '>', $checkDate)
+                                    ->orderBy('service_name_id')
+                                    ->get();
+                    if (!empty($YatraOrderMaster)) {
+                        foreach ($YatraOrderMaster as $val) {
+                            $pax = 0;
+                            $HotelRoom = HotelRoom::where('yatra_room_id', $val->RoomTypeCode)->first();
+                            $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                            $room_response = json_decode($val->response, 1);
+                            $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                            if ($val->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                foreach ($room_request as $roomno) {
+                                    $add_child = 0;
+                                    if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                        $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($roomno['Age'])) {
+                                        $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                    }
+                                    if (($roomno['Child'] ?? 0) > 0) {
+                                        if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                            $pax += ($roomno['Adult'] ?? 0) + $add_child;
+                                        } else {
+                                            $pax += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                        }
+                                    } else {
+                                        $pax += ($roomno['Adult'] ?? 0);
+                                    }
+                                }
+                            } else {
+                                if ($val->total_child > 0 && is_array($room_request)) {
+                                    $add_child = 0;
+                                    if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                        $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($room_request['Age'])) {
+                                        $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                    }
+                                    $pax += ($val->total_adults + $val->total_child + $add_child) - $hotelChildren;
+                                } else {
+                                    $pax += $val->total_adults;
+                                }
+                            }
+                            $mData[$val->service_name_id]['tents'] += $val->total_rooms;
+                            $mData[$val->service_name_id]['pax'] += $pax;
+                            $totalData[$val->service_name_id]['totalTents'] += $val->total_rooms;
+                            $totalData[$val->service_name_id]['totalPax'] += $pax;
+                        }
+                    }
                     $MisData['data'][$checkDate] = $mData;
                 }
                 $MisData['total'] = $totalData;
@@ -2445,6 +2536,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('delete_full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $inventory->total_available ."', '". $inventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                 $InvRateplanData = CtpRatePlans::where(['room_type_code' => $HotelRoom->ctp_room_id])->first();
@@ -2613,6 +2706,37 @@ class HotelController extends Controller
                             </tr>';
                         }
                     }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('booking_date', 'LIKE', $check_date .'%')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+                            $status = ($value->status == 'cancelled') ? 'Cancelled<br>('. date("d-M-Y", strtotime($value->cancel_date)) .')' : 'Confirmed';
+                            $inv_slno = !empty($value->invoice_id) ? $value->invoice_id : 'N/A';
+
+                            $html .= '<tr style="font-size:14px;">
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. ++$count .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->order_id .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $inv_slno .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d-M-Y h:i a", strtotime($value->booking_date)) . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $value->customer_name .'<br>'. $value->customer_phone .'<br>'. $value->customer_email . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $value->service_name . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $rooms . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d-M-Y", strtotime($value->start_date)) . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. date("d-M-Y", strtotime($value->end_date)) .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $night .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->total_order_price .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->booking_vendor_name .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $status .'</td>
+                            </tr>';
+                        }
+                    }
+
                     $html .= '</table></div></body></html>';
                 } elseif ($request->report_type == 'stay_date') {
                     $html = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><title>Odisha Tourism</title></head><body style="color:#000;"><div style="margin:0 auto; width:760px; padding-left:10px; padding-right:10px; padding-bottom:10px; padding-top:10px; border:1px solid #333; border-radius: 4px; background:#fff;">';
@@ -2791,6 +2915,89 @@ class HotelController extends Controller
                                 'gst' => $value->tax_amount,
                                 'total_amount' => $value->total_order_price,
                                 'order_type' => $value->booking_vendor_name,
+                                'service_type' => ''
+                            );
+                            $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                            $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                            $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                        }
+                    }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                            ->whereIn('service_name_id', $MasterHotel)
+                            ->where('start_date', '<=', $check_date)
+                            ->where('end_date', '>', $check_date)
+                            ->where('status', 'confirmed')
+                            ->get();
+
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $total_occ = 0;
+                            $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                            $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                            $room_response = json_decode($value->response, 1);
+                            $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                            if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                foreach ($room_request as $roomno) {
+                                    if (($roomno['Child'] ?? 0) > 0) {
+                                        $add_child = 0;
+                                        if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                            $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                            if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                        } elseif (isset($roomno['Age'])) {
+                                            $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                        }
+                                        if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                            $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                        } else {
+                                            $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                        }
+                                    } else {
+                                        $total_occ += ($roomno['Adult'] ?? 0);
+                                    }
+                                }
+                            } else {
+                                if ($value->total_child > 0 && is_array($room_request)) {
+                                    $add_child = 0;
+                                    if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                        $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($room_request['Age'])) {
+                                        $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                    }
+                                    $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                                } else {
+                                    $total_occ = $value->total_adults;
+                                }
+                            }
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+
+                            $MisHotelData[$value->service_name_id]['data'][] = array(
+                                'invoice_id' => $value->order_id,
+                                'inv_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                                'oderID' => $value->id,
+                                'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                                'guest_name' => $value->customer_name,
+                                'guest_phone' => $value->customer_phone,
+                                'guest_email' => $value->customer_email,
+                                'sr_citizen' => 0,
+                                'pickup' => 'No',
+                                'unit_name' => $value->service_name,
+                                'rooms' => $rooms,
+                                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                'nights' => $night,
+                                'occupancy' => $total_occ,
+                                'sub_total' => $value->sub_total_price,
+                                'gst' => $value->tax_amount,
+                                'total_amount' => $value->total_order_price,
+                                'order_type' => $value->booking_vendor_name,
+                                'payment_method' => 'N/A',
                                 'service_type' => ''
                             );
                             $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
@@ -2989,6 +3196,34 @@ class HotelController extends Controller
                             $i++;
                         }
                     }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('booking_date', 'LIKE', $check_date .'%')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+                            $status = ($value->status == 'cancelled') ? 'Cancelled , ('. date("d-M-Y", strtotime($value->cancel_date)) .')' : 'Confirmed';
+                            $inv_slno = !empty($value->invoice_id) ? $value->invoice_id : 'N/A';
+
+                            $sheet->setCellValueByColumnAndRow(1,$i,$value->order_id);
+                            $sheet->setCellValueByColumnAndRow(2,$i,$inv_slno);
+                            $sheet->setCellValueByColumnAndRow(3,$i,date("d-M-Y h:i a", strtotime($value->booking_date)));
+                            $sheet->setCellValueByColumnAndRow(4,$i,$value->customer_name .' , '. $value->customer_phone .' , '. $value->customer_email);
+                            $sheet->setCellValueByColumnAndRow(5,$i,$value->service_name);
+                            $sheet->setCellValueByColumnAndRow(6,$i,$rooms);
+                            $sheet->setCellValueByColumnAndRow(7,$i,date("d-M-Y", strtotime($value->start_date)));
+                            $sheet->setCellValueByColumnAndRow(8,$i,date("d-M-Y", strtotime($value->end_date)));
+                            $sheet->setCellValueByColumnAndRow(9,$i,$night);
+                            $sheet->setCellValueByColumnAndRow(10,$i,$value->total_order_price);
+                            $sheet->setCellValueByColumnAndRow(11,$i,$value->booking_vendor_name);
+                            $sheet->setCellValueByColumnAndRow(12,$i,$status);
+                            $i++;
+                        }
+                    }
                     $file_name = 'documents/Booking_report_'. date("d-m-Y h-i-s") .'.xlsx';
                     $xsl_name = public_path($file_name);
 
@@ -3154,6 +3389,88 @@ class HotelController extends Controller
                             $days = round($difference / (60 * 60 * 24));
                             $night = ($days == 0) ? 1 : $days;
                             $status = ($value->status == 'cancelled') ? 'Cancelled' : 'Confirmed';
+
+                            $MisHotelData[$value->service_name_id]['data'][] = array(
+                                'invoice_id' => $value->order_id,
+                                'inv_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                                'oderID' => $value->id,
+                                'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                                'guest_name' => $value->customer_name,
+                                'guest_phone' => $value->customer_phone,
+                                'guest_email' => $value->customer_email,
+                                'sr_citizen' => 0,
+                                'pickup' => 'No',
+                                'unit_name' => $value->service_name,
+                                'rooms' => $rooms,
+                                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                'nights' => $night,
+                                'occupancy' => $total_occ,
+                                'sub_total' => $value->sub_total_price,
+                                'gst' => $value->tax_amount,
+                                'total_amount' => $value->total_order_price,
+                                'order_type' => $value->booking_vendor_name,
+                                'payment_method' => 'N/A',
+                                'service_type' => ''
+                            );
+                            $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                            $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                            $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                        }
+                    }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                            ->whereIn('service_name_id', $MasterHotel)
+                            ->where('start_date', '<=', $check_date)
+                            ->where('end_date', '>', $check_date)
+                            ->where('status', 'confirmed')
+                            ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $total_occ = 0;
+                            $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                            $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                            $room_response = json_decode($value->response, 1);
+                            $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                            if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                foreach ($room_request as $roomno) {
+                                    if (($roomno['Child'] ?? 0) > 0) {
+                                        $add_child = 0;
+                                        if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                            $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                            if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                        } elseif (isset($roomno['Age'])) {
+                                            $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                        }
+                                        if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                            $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                        } else {
+                                            $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                        }
+                                    } else {
+                                        $total_occ += ($roomno['Adult'] ?? 0);
+                                    }
+                                }
+                            } else {
+                                if ($value->total_child > 0 && is_array($room_request)) {
+                                    $add_child = 0;
+                                    if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                        $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($room_request['Age'])) {
+                                        $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                    }
+                                    $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                                } else {
+                                    $total_occ = $value->total_adults;
+                                }
+                            }
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
 
                             $MisHotelData[$value->service_name_id]['data'][] = array(
                                 'invoice_id' => $value->order_id,
@@ -3546,6 +3863,93 @@ class HotelController extends Controller
                                 $MisHotelData[$value->service_name_id]['room_cats'] = array_values($HotelRooms);
                             }
                         }
+                        $YatraOrders = DB::table('yatra_order_masters')
+                                ->where('service_name_id', $HotelId)
+                                ->where('start_date', '<=', $check_date)
+                                ->where('end_date', '>', $check_date)
+                                ->where('status', 'confirmed')
+                                ->get();
+                        if (!empty($YatraOrders->toArray())) {
+                            foreach ($YatraOrders as $key => $value) {
+                                $total_occ = 0;
+                                $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                                $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                                $room_response = json_decode($value->response, 1);
+                                $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                                if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                    foreach ($room_request as $roomno) {
+                                        if (($roomno['Child'] ?? 0) > 0) {
+                                            $add_child = 0;
+                                            if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                                $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                                if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                            } elseif (isset($roomno['Age'])) {
+                                                $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                            }
+                                            if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                                $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                            } else {
+                                                $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                            }
+                                        } else {
+                                            $total_occ += ($roomno['Adult'] ?? 0);
+                                        }
+                                    }
+                                } else {
+                                    if ($value->total_child > 0 && is_array($room_request)) {
+                                        $add_child = 0;
+                                        if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                            $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                            if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                        } elseif (isset($room_request['Age'])) {
+                                            $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                        }
+                                        $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                                    } else {
+                                        $total_occ = $value->total_adults;
+                                    }
+                                }
+                                $room_data = array_map(function ($val) {
+                                    return 0;
+                                }, $HotelRooms);
+                                if (!empty($HotelRoom) && isset($room_data[$HotelRoom->id])) {
+                                    $room_data[$HotelRoom->id] = $value->total_rooms;
+                                }
+                                $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+                                $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                                $days = round($difference / (60 * 60 * 24));
+                                $night = ($days == 0) ? 1 : $days;
+
+                                $MisHotelData[$value->service_name_id]['data'][] = array(
+                                    'invoice_id' => $value->order_id,
+                                    'invoice_sl' => 'N/A',
+                                    'oderID' => $value->id,
+                                    'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                                    'guest_name' => $value->customer_name,
+                                    'guest_phone' => $value->customer_phone,
+                                    'guest_email' => $value->customer_email,
+                                    'sr_citizen' => 0,
+                                    'pickup' => 'No',
+                                    'unit_name' => $value->service_name,
+                                    'rooms' => $room_data,
+                                    'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                    'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                    'nights' => $night,
+                                    'occupancy' => $total_occ,
+                                    'sub_total' => $value->sub_total_price,
+                                    'gst' => $value->tax_amount,
+                                    'total_amount' => $value->total_order_price,
+                                    'order_type' => $value->booking_vendor_name,
+                                    'payment_method' => 'N/A',
+                                    'service_type' => ''
+                                );
+                                $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                                $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                                $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                                $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                                $MisHotelData[$value->service_name_id]['room_cats'] = array_values($HotelRooms);
+                            }
+                        }
                     }
                     //  print_r($MisHotelData);exit;
                     $spreadsheet = new Spreadsheet();
@@ -3713,6 +4117,30 @@ class HotelController extends Controller
                             $days = round($difference / (60 * 60 * 24));
                             $night = ($days == 0) ? 1 : $days;
                             $status = ($value->status == 'cancelled') ? 'Cancelled<br>('. date("d-M-Y", strtotime($value->cancel_date)) .')' : 'Confirmed';
+
+                            $html .= '<tr style="font-size:14px;">
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->order_id .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d-M-Y h:i a", strtotime($value->booking_date)) . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $value->customer_name .'<br>'. $value->customer_phone .'<br>'. $value->customer_email . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $value->service_name . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . $rooms . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">' . date("d-M-Y", strtotime($value->start_date)) . '</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. date("d-M-Y", strtotime($value->end_date)) .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $night .'</td>
+                            <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->booking_vendor_name .'</td>
+                            </tr>';
+                        }
+                    }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('booking_date', 'LIKE', $check_date .'%')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
 
                             $html .= '<tr style="font-size:14px;">
                             <td align="center" valign="top" style="color:#000;border-right:1px solid #000;border-bottom:1px solid #000;padding:5px;">'. $value->order_id .'</td>
@@ -3910,6 +4338,90 @@ class HotelController extends Controller
                                 // 'sub_total' => $value->sub_total_price,
                                 // 'gst' => $value->tax_amount,
                                 // 'total_amount' => $value->total_order_price,
+                                'order_type' => $value->booking_vendor_name,
+                                'service_type' => ''
+                            );
+                            $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                            $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                            $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                            $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+                            $MisHotelData[$value->service_name_id]['total_adult'] = (isset($MisHotelData[$value->service_name_id]['total_adult'])) ? $MisHotelData[$value->service_name_id]['total_adult'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_child'] = (isset($MisHotelData[$value->service_name_id]['total_child'])) ? $MisHotelData[$value->service_name_id]['total_child'] + $total_child : $total_child;
+                        }
+                    }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('start_date', '<=', $check_date)
+                                ->where('end_date', '>', $check_date)
+                                ->where('status', 'confirmed')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $total_occ = 0;
+                            $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                            $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                            $room_response = json_decode($value->response, 1);
+                            $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                            if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                foreach ($room_request as $roomno) {
+                                    if (($roomno['Child'] ?? 0) > 0) {
+                                        $add_child = 0;
+                                        if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                            $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                            if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                        } elseif (isset($roomno['Age'])) {
+                                            $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                        }
+                                        if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                            $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                        } else {
+                                            $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                        }
+                                    } else {
+                                        $total_occ += ($roomno['Adult'] ?? 0);
+                                    }
+                                }
+                            } else {
+                                if ($value->total_child > 0 && is_array($room_request)) {
+                                    $add_child = 0;
+                                    if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                        $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($room_request['Age'])) {
+                                        $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                    }
+                                    $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                                } else {
+                                    $total_occ = $value->total_adults;
+                                }
+                            }
+                            $total_child = $value->total_guests - $total_occ;
+
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+
+                            $MisHotelData[$value->service_name_id]['data'][] = array(
+                                'link' => 0,
+                                'invoice_id' => $value->order_id,
+                                'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                                'oderID' => $value->id,
+                                'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                                'guest_name' => $value->customer_name,
+                                'guest_phone' => $value->customer_phone,
+                                'guest_email' => $value->customer_email,
+                                'sr_citizen' => 0,
+                                'pickup' => 'No',
+                                'unit_name' => $value->service_name,
+                                'rooms' => $rooms,
+                                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                'nights' => $night,
+                                'occupancy' => $total_occ,
+                                'total_adult' => $total_occ,
+                                'total_child' => $total_child,
                                 'order_type' => $value->booking_vendor_name,
                                 'service_type' => ''
                             );
@@ -4180,6 +4692,30 @@ class HotelController extends Controller
                             $i++;
                         }
                     }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('booking_date', 'LIKE', $check_date .'%')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+
+                            $sheet->setCellValueByColumnAndRow(1,$i,$value->order_id);
+                            $sheet->setCellValueByColumnAndRow(2,$i,date("d-M-Y h:i a", strtotime($value->booking_date)));
+                            $sheet->setCellValueByColumnAndRow(3,$i,$value->customer_name .' , '. $value->customer_phone .' , '. $value->customer_email);
+                            $sheet->setCellValueByColumnAndRow(4,$i,$value->service_name);
+                            $sheet->setCellValueByColumnAndRow(5,$i,$rooms);
+                            $sheet->setCellValueByColumnAndRow(6,$i,date("d-M-Y", strtotime($value->start_date)));
+                            $sheet->setCellValueByColumnAndRow(7,$i,date("d-M-Y", strtotime($value->end_date)));
+                            $sheet->setCellValueByColumnAndRow(8,$i,$night);
+                            $sheet->setCellValueByColumnAndRow(9,$i,$value->booking_vendor_name);
+                            $i++;
+                        }
+                    }
+
                     $file_name = 'documents/Booking_report_'. date("d-m-Y h-i-s") .'.xlsx';
                     $xsl_name = public_path($file_name);
 
@@ -4371,6 +4907,90 @@ class HotelController extends Controller
                                 // 'sub_total' => $value->sub_total_price,
                                 // 'gst' => $value->tax_amount,
                                 // 'total_amount' => $value->total_order_price,
+                                'order_type' => $value->booking_vendor_name,
+                                'service_type' => ''
+                            );
+                            $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                            $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                            $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                            $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+                            $MisHotelData[$value->service_name_id]['total_adult'] = (isset($MisHotelData[$value->service_name_id]['total_adult'])) ? $MisHotelData[$value->service_name_id]['total_adult'] + $total_occ : $total_occ;
+                            $MisHotelData[$value->service_name_id]['total_child'] = (isset($MisHotelData[$value->service_name_id]['total_child'])) ? $MisHotelData[$value->service_name_id]['total_child'] + $total_child : $total_child;
+                        }
+                    }
+                            $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->where('start_date', '<=', $check_date)
+                                ->where('end_date', '>', $check_date)
+                                ->where('status', 'confirmed')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $total_occ = 0;
+                            $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                            $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                            $room_response = json_decode($value->response, 1);
+                            $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                            if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                                foreach ($room_request as $roomno) {
+                                    if (($roomno['Child'] ?? 0) > 0) {
+                                        $add_child = 0;
+                                        if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                            $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                            if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                        } elseif (isset($roomno['Age'])) {
+                                            $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                        }
+                                        if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                            $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                        } else {
+                                            $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                        }
+                                    } else {
+                                        $total_occ += ($roomno['Adult'] ?? 0);
+                                    }
+                                }
+                            } else {
+                                if ($value->total_child > 0 && is_array($room_request)) {
+                                    $add_child = 0;
+                                    if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                        $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                        if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                    } elseif (isset($room_request['Age'])) {
+                                        $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                                    }
+                                    $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                                } else {
+                                    $total_occ = $value->total_adults;
+                                }
+                            }
+                            $total_child = $value->total_guests - $total_occ;
+
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+
+                            $MisHotelData[$value->service_name_id]['data'][] = array(
+                                'link' => 0,
+                                'invoice_id' => $value->order_id,
+                                'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                                'oderID' => $value->id,
+                                'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                                'guest_name' => $value->customer_name,
+                                'guest_phone' => $value->customer_phone,
+                                'guest_email' => $value->customer_email,
+                                'sr_citizen' => 0,
+                                'pickup' => 'No',
+                                'unit_name' => $value->service_name,
+                                'rooms' => $rooms,
+                                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                'nights' => $night,
+                                'occupancy' => $total_occ,
+                                'total_adult' => $total_occ,
+                                'total_child' => $total_child,
                                 'order_type' => $value->booking_vendor_name,
                                 'service_type' => ''
                             );
@@ -4689,6 +5309,40 @@ class HotelController extends Controller
                             $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
                         }
                     }
+                    $YatraOrders = DB::table('yatra_order_masters')
+                                ->whereIn('service_name_id', $MasterHotel)
+                                ->whereBetween('cancel_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                                ->where('status', 'cancelled')
+                                ->orderBy('cancel_date', 'DESC')
+                                ->get();
+                    if (!empty($YatraOrders->toArray())) {
+                        foreach ($YatraOrders as $key => $value) {
+                            $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                            $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                            $days = round($difference / (60 * 60 * 24));
+                            $night = ($days == 0) ? 1 : $days;
+
+                            $MisHotelData[$value->service_name_id]['data'][] = array(
+                                'invoice_id' => $value->order_id,
+                                'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                                'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                                'cancel_time' => date("h:i a", strtotime($value->last_modified_time)),
+                                'refund_time' => date("h:i a", strtotime($value->last_modified_time)),
+                                'guest_name' => $value->customer_name,
+                                'guest_phone' => $value->customer_phone,
+                                'guest_email' => $value->customer_email,
+                                'unit_name' => $value->service_name,
+                                'rooms' => $rooms,
+                                'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                                'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                                'nights' => $night,
+                                'total_amount' => $value->total_order_price,
+                                'refund_amount' => $value->refund_amount,
+                                'order_type' => $value->booking_vendor_name,
+                            );
+                            $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                        }
+                    }
                     foreach ($MisHotelData as $key => $val) {
 
                         $html .= '<table width="100%" border="0" cellspacing="0" cellpadding="0" style="border:1px solid #000; border-radius: 4px; margin-bottom: 20px;">
@@ -4824,6 +5478,40 @@ class HotelController extends Controller
                         // $rooms = $room_details[0]['quantity'] .' '. $room_details[0]['name'];
                         $rooms = $value->total_rooms .' '. $value->RoomTypeName;
 
+                        $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                        $days = round($difference / (60 * 60 * 24));
+                        $night = ($days == 0) ? 1 : $days;
+
+                        $MisHotelData[$value->service_name_id]['data'][] = array(
+                            'invoice_id' => $value->order_id,
+                            'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                            'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                            'cancel_time' => date("h:i a", strtotime($value->last_modified_time)),
+                            'refund_time' => date("d-M-Y h:i a", strtotime($value->last_modified_time)),
+                            'guest_name' => $value->customer_name,
+                            'guest_phone' => $value->customer_phone,
+                            'guest_email' => $value->customer_email,
+                            'unit_name' => $value->service_name,
+                            'rooms' => $rooms,
+                            'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                            'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                            'nights' => $night,
+                            'total_amount' => $value->total_order_price,
+                            'refund_amount' => $value->refund_amount,
+                            'order_type' => $value->booking_vendor_name,
+                        );
+                        $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                    }
+                }
+                $YatraOrders = DB::table('yatra_order_masters')
+                            ->whereIn('service_name_id', $MasterHotel)
+                            ->whereBetween('cancel_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                            ->where('status', 'cancelled')
+                            ->orderBy('cancel_date', 'DESC')
+                            ->get();
+                if (!empty($YatraOrders->toArray())) {
+                    foreach ($YatraOrders as $key => $value) {
+                        $rooms = $value->total_rooms .' '. $value->RoomTypeName;
                         $difference = strtotime($value->end_date) - strtotime($value->start_date);
                         $days = round($difference / (60 * 60 * 24));
                         $night = ($days == 0) ? 1 : $days;
@@ -5164,7 +5852,8 @@ class HotelController extends Controller
                     $responce['message'] = 'Invoice for this order is not available.';
                 }
             } else {
-                $OrderMaster = DB::table('mmt_order_masters')->find($request->orderID);
+                // $OrderMaster = DB::table('mmt_order_masters')->find($request->orderID);
+                $OrderMaster = ($request->platform == 'ota_yatra')  ? DB::table('yatra_order_masters')->find($request->orderID) : DB::table('mmt_order_masters')->find($request->orderID);
                 if (!empty($OrderMaster) && !empty($OrderMaster->invoice)) {
                     $file = 'documents/Invoice_'. $OrderMaster->order_id .'_'. time() . '.pdf';
                     $pdfname = public_path($file);
@@ -5216,7 +5905,8 @@ class HotelController extends Controller
                     $responce['message'] = 'Invoice for this order is not available.';
                 }
             } else {
-                $OrderMaster = DB::table('mmt_order_masters')->find($request->orderID);
+                // $OrderMaster = DB::table('mmt_order_masters')->find($request->orderID);
+                 $OrderMaster = ($request->platform == 'ota_yatra')  ? DB::table('yatra_order_masters')->find($request->orderID) : DB::table('mmt_order_masters')->find($request->orderID);
                 if (!empty($OrderMaster) && !empty($OrderMaster->cancel_voucher)) {
                     $file = 'documents/Invoice_'. $OrderMaster->order_id .'_'. time() . '.pdf';
                     $pdfname = public_path($file);
@@ -5263,9 +5953,12 @@ class HotelController extends Controller
                     $select = '';
                     $bookFrom = $request->book_from;
                     if ($bookFrom == 'online') {
-                        $select = '(SUM(total_booked) - SUM(total_mmt_booking)) AS totBook';
+                        // $select = '(SUM(total_booked) - SUM(total_mmt_booking)) AS totBook';
+                        $select = '(SUM(total_booked) - SUM(total_mmt_booking) - SUM(total_yatra_booking)) AS totBook';
                     } elseif ($bookFrom == 'mmt') {
                         $select = 'SUM(total_mmt_booking) AS totBook';
+                    }elseif ($bookFrom == 'yatra') {
+                        $select = 'SUM(total_yatra_booking) AS totBook';
                     } elseif ($bookFrom == 'all') {
                         $select = 'SUM(total_booked) AS totBook';
                     }
@@ -5353,9 +6046,12 @@ class HotelController extends Controller
                                 foreach ($MasterInventory as $booked) {
                                     $total_booked = 0;
                                     if ($bookFrom == 'online') {
-                                        $total_booked = $booked->total_booked - $booked->total_mmt_booking;
+                                        // $total_booked = $booked->total_booked - $booked->total_mmt_booking;
+                                        $total_booked = $booked->total_booked - $booked->total_mmt_booking - $booked->total_yatra_booking;
                                     } elseif ($bookFrom == 'mmt') {
                                         $total_booked = $booked->total_mmt_booking;
+                                    }elseif ($bookFrom == 'yatra') {
+                                        $total_booked = $booked->total_yatra_booking;
                                     } elseif ($bookFrom == 'all') {
                                         $total_booked = $booked->total_booked;
                                     }
@@ -5460,9 +6156,11 @@ class HotelController extends Controller
                     $select = '';
                     $bookFrom = $request->book_from;
                     if ($bookFrom == 'online') {
-                        $select = '(SUM(total_booked) + SUM(total_blocked) - SUM(total_mmt_booking)) AS totBook';
+                        $select = '(SUM(total_booked) + SUM(total_blocked) - SUM(total_mmt_booking) - SUM(total_yatra_booking)) AS totBook';
                     } elseif ($bookFrom == 'mmt') {
                         $select = '(SUM(total_mmt_booking) + SUM(total_blocked)) AS totBook';
+                    } elseif ($bookFrom == 'yatra') {
+                        $select = '(SUM(total_yatra_booking) + SUM(total_blocked)) AS totBook';
                     } elseif ($bookFrom == 'all') {
                         $select = '(SUM(total_booked) + SUM(total_blocked)) AS totBook';
                     }
@@ -5550,9 +6248,11 @@ class HotelController extends Controller
                                 foreach ($MasterInventory as $booked) {
                                     $total_booked = 0;
                                     if ($bookFrom == 'online') {
-                                        $total_booked = $booked->total_booked + $booked->total_blocked - $booked->total_mmt_booking;
+                                        $total_booked = $booked->total_booked + $booked->total_blocked - $booked->total_mmt_booking - $booked->total_yatra_booking;
                                     } elseif ($bookFrom == 'mmt') {
                                         $total_booked = $booked->total_mmt_booking + $booked->total_blocked;
+                                    } elseif ($bookFrom == 'yatra') {
+                                        $total_booked = $booked->total_yatra_booking + $booked->total_blocked;
                                     } elseif ($bookFrom == 'all') {
                                         $total_booked = $booked->total_booked + $booked->total_blocked;
                                     }
@@ -7009,6 +7709,9 @@ class HotelController extends Controller
             return Redirect::to('room-edit/' . $request->id)->withErrors($validate)->withInput();
         } else {
             $HotelRoom = HotelRoom::find($request->id);
+            $oldPrice = $HotelRoom->price;
+            $oldExtraBedPrice = $HotelRoom->extra_bed_price;
+            $oldExtraBedAllowed = $HotelRoom->extra_bed_allowed;
             $master_room_qty = $change_value = 0;
             if ($HotelRoom->quantity < $request->quantity) {
                 $master_room_qty = $request->quantity;
@@ -7093,7 +7796,92 @@ class HotelController extends Controller
                 //                            ->where('date', '>=', date('Y-m-d'))
                 //                            ->increment('total_available', $change_value, ['initial_quantity' => $master_room_qty]);
                 //                }
-                Session::flash('success', 'Room details updated successfully.');
+                $pricingChanged = (
+                    (float) $oldPrice !== (float) $HotelRoom->price ||
+                    (float) $oldExtraBedPrice !== (float) $HotelRoom->extra_bed_price ||
+                    (int) $oldExtraBedAllowed !== (int) $HotelRoom->extra_bed_allowed
+                );
+                $flashMsg = 'Room details updated successfully.';
+                if ($pricingChanged) {
+                    $MasterHotel = MasterHotel::find($HotelRoom->hotel_id);
+                    if (!empty($MasterHotel) && !empty($HotelRoom) && !empty($MasterHotel->yatra_hotel_id) && !empty($HotelRoom->yatra_room_id)) {
+                        $endpoint = env('YDROOMS_PRICE_UPDATE_URL', ' https://pms.yatradham.org/api/otdc/price_update_data');
+                        $apiKey = env('YDROOMS_API_KEY', 'ef142cab38cbb2e8d923968d18a6a1351d5f9b377d21c98514e74225e78143d9');
+                        $verifySsl = (bool) env('YDROOMS_VERIFY_SSL', env('APP_ENV') !== 'local');
+
+                        $numericPrice = max(0, (float) $HotelRoom->price);
+                        $formattedPrice = (floor($numericPrice) == $numericPrice)
+                            ? (string) (int) $numericPrice
+                            : rtrim(rtrim(number_format($numericPrice, 2, '.', ''), '0'), '.');
+
+                        $extraBedAllowed = (int) ($HotelRoom->extra_bed_allowed ?? 0);
+                        $extraBedPrice = $HotelRoom->extra_bed_price ?? null;
+                        $formattedExtraBedPrice = null;
+                        if ($extraBedAllowed > 0 && !is_null($extraBedPrice) && (float) $extraBedPrice > 0) {
+                            $numericExtra = max(0, (float) $extraBedPrice);
+                            $formattedExtraBedPrice = (floor($numericExtra) == $numericExtra)
+                                ? (string) (int) $numericExtra
+                                : rtrim(rtrim(number_format($numericExtra, 2, '.', ''), '0'), '.');
+                        }
+
+                        $payload = [
+                            'hotelCode' => (string) $MasterHotel->yatra_hotel_id,
+                            'roomCode' => (string) $HotelRoom->yatra_room_id,
+                            'price' => $formattedPrice,
+                            'extra_bed_price' => $formattedExtraBedPrice,
+                        ];
+
+                        try {
+                            $ydResponse = \Illuminate\Support\Facades\Http::withOptions([
+                                'verify' => $verifySsl,
+                            ])->withHeaders([
+                                'Accept' => 'application/json',
+                                'Content-Type' => 'application/json',
+                                'X-API-Key' => $apiKey,
+                            ])->timeout(15)->post($endpoint, $payload);
+
+                            $ydBody = $ydResponse->json();
+                            if (!is_array($ydBody)) {
+                                $ydBody = json_decode($ydResponse->body(), true);
+                            }
+
+                            $ydSuccess = $ydResponse->successful()
+                                && isset($ydBody['SuccessRS'])
+                                && (($ydBody['SuccessRS']['status'] ?? '') === 'success' || (int) ($ydBody['SuccessRS']['code'] ?? 0) === 200);
+
+                            if ($ydSuccess) {
+                                \Illuminate\Support\Facades\Log::info('YDRooms price update succeeded', [
+                                    'payload' => $payload,
+                                    'response' => $ydBody,
+                                ]);
+                            } else {
+                                $errMsg = isset($ydBody['ErrorRS'])
+                                    ? trim((!empty($ydBody['ErrorRS']['Code']) ? '[' . $ydBody['ErrorRS']['Code'] . '] ' : '') . ($ydBody['ErrorRS']['Description'] ?? 'Unknown YDRooms API error.'))
+                                    : 'HTTP ' . $ydResponse->status() . ' response from YDRooms API.';
+
+                                \Illuminate\Support\Facades\Log::error('YDRooms price update failed', [
+                                    'status' => $ydResponse->status(),
+                                    'payload' => $payload,
+                                    'response' => $ydBody ?? $ydResponse->body(),
+                                    'message' => $errMsg,
+                                ]);
+                                $flashMsg .= ' (YDRooms sync failed: ' . $errMsg . ')';
+                            }
+                        } catch (\Throwable $e) {
+                            \Illuminate\Support\Facades\Log::error('YDRooms price update exception', [
+                                'payload' => $payload,
+                                'error' => $e->getMessage(),
+                            ]);
+                            $flashMsg .= ' (YDRooms sync failed: ' . $e->getMessage() . ')';
+                        }
+                    }
+                } else {
+                    \Illuminate\Support\Facades\Log::info('YDRooms price sync skipped in roomEditRequest: pricing fields unchanged.', [
+                        'room_id' => $HotelRoom->id,
+                        'hotel_id' => $HotelRoom->hotel_id,
+                    ]);
+                }
+                Session::flash('success', $flashMsg);
                 return Redirect::to('manage-hotel-rooms/' . $HotelRoom->hotel_id);
             } else {
                 Session::flash('success', 'Unable to update room details!');
@@ -7542,6 +8330,12 @@ class HotelController extends Controller
                                             ->where('rooms', $MasterInventory->room_id)
                                             ->whereRaw("(platform LIKE 'all' OR platform LIKE 'mmt')")
                                             ->get()->toArray();
+                                $BlockedMmt = BlockedYatraInventory::where('hotel_id', $MasterHotel->id)
+                                            ->where('block_date', $MasterInventory->date)
+                                            ->where('rooms', $MasterInventory->room_id)
+                                            ->whereRaw("(platform LIKE 'all' OR platform LIKE 'mmt')")
+                                            ->get()->toArray();
+
                                 if (!empty($FullBlockData) || !empty($BlockedMmt)) {
                                     $closed = "true";
                                 }
@@ -7554,6 +8348,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('add_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'rate', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('add_hotel_pricing', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'rate', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                             }
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
@@ -7891,6 +8687,8 @@ class HotelController extends Controller
                                                         </AvailRateUpdate>
                                                     </AvailRateUpdateRQ>';
                                         DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                        DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                                     }
                                     if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                         $BlockedMmt = BlockedMmtInventory::where('hotel_id', $MasterHotel->id)
@@ -7976,6 +8774,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('full_block_web', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
                             $InvRateplanData = CtpRatePlans::where(['room_type_code' => $HotelRoom->ctp_room_id])->first();
@@ -9060,6 +9860,8 @@ class HotelController extends Controller
                                         </AvailRateUpdate>
                                     </AvailRateUpdateRQ>';
                         DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('offline_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                        DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('offline_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                     }
                     if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && !empty($MasterInventory)) {
                         $closed = "Open";
@@ -11053,6 +11855,8 @@ class HotelController extends Controller
                                                 </AvailRateUpdate>
                                             </AvailRateUpdateRQ>';
                                 DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('cancel_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('cancel_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                             }
                             if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id) && $OrderMaster->book_from != 'blocked') {
                                 $closed = "Open";
@@ -11159,6 +11963,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('shift_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('shift_booking', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                             $closed = "Open";
@@ -12113,6 +12919,8 @@ class HotelController extends Controller
                                                     </AvailRateUpdate>
                                                 </AvailRateUpdateRQ>';
                                     DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->mmt_room_id . "', '". $Xml ."', '0', '". date('Y-m-d H:i:s') ."', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
+
+                                    DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('manage_inventory', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $HotelRoom->id ."', '". $HotelRoom->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'inventory', '". $MasterInventory->total_available ."', '". $MasterInventory->date ."')");
                                 }
                                 if (!empty($MasterHotel->ctp_hotel_id) && !empty($HotelRoom->ctp_room_id)) {
                                     $closed = "Open";
@@ -12294,6 +13102,14 @@ class HotelController extends Controller
                 if (!empty($MmtOrderMaster)) {
                     $MisData['data'][$checkDate][$key] += $MmtOrderMaster->totBook;
                 }
+                $YatraOrderMaster = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                            ->where(['service_name_id' => $key, 'status' => 'confirmed'])
+                            ->where('booking_date', 'like', $checkDate .'%')
+                            ->first();
+
+                if (!empty($YatraOrderMaster)) {
+                    $MisData['data'][$checkDate][$key] += $YatraOrderMaster->totBook;
+                }
             }
             $totalBook = 0;
             $totalOrderMaster = OrderMaster::select(DB::raw("SUM(DATEDIFF(end_date, start_date) * total_rooms)as totBook"))
@@ -12310,6 +13126,13 @@ class HotelController extends Controller
                         ->first();
             if (!empty($totalMmtOrder->totBook)) {
                 $totalBook += $totalMmtOrder->totBook;
+            }
+            $totalYatraOrder = DB::table("yatra_order_masters")->select(DB::raw("SUM(NumberOfNights * total_rooms)as totBook"))
+                        ->where(['service_name_id' => $key, 'status' => 'confirmed'])
+                        ->whereBetween('booking_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                        ->first();
+            if (!empty($totalYatraOrder->totBook)) {
+                $totalBook += $totalYatraOrder->totBook;
             }
             $MisData['total'][$key] = $totalBook;
             $MisData['hotels'][] = $value;
@@ -12439,6 +13262,58 @@ class HotelController extends Controller
                     $totalData[$val->service_name_id]['totalPax'] += $pax;
                 }
             }
+            $YatraOrderMaster = DB::table("yatra_order_masters")->where(['status' => 'confirmed'])
+                            ->whereIn('service_name_id', array_keys($MasterHotel))
+                            ->where('start_date', '<=', $checkDate)
+                            ->where('end_date', '>', $checkDate)
+                            ->orderBy('service_name_id')
+                            ->get();
+            if (!empty($YatraOrderMaster)) {
+                foreach ($YatraOrderMaster as $val) {
+                    $pax = 0;
+                    $HotelRoom = HotelRoom::where('yatra_room_id', $val->RoomTypeCode)->first();
+                    $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                    $room_response = json_decode($val->response, 1);
+                    $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                    if ($val->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                        foreach ($room_request as $roomno) {
+                            $add_child = 0;
+                            if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                if (!empty($filter_res)) { $add_child = count($filter_res); }
+                            } elseif (isset($roomno['Age'])) {
+                                $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                            }
+                            if (($roomno['Child'] ?? 0) > 0) {
+                                if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                    $pax += ($roomno['Adult'] ?? 0) + $add_child;
+                                } else {
+                                    $pax += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                }
+                            } else {
+                                $pax += ($roomno['Adult'] ?? 0);
+                            }
+                        }
+                    } else {
+                        if ($val->total_child > 0 && is_array($room_request)) {
+                            $add_child = 0;
+                            if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                if (!empty($filter_res)) { $add_child = count($filter_res); }
+                            } elseif (isset($room_request['Age'])) {
+                                $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                            }
+                            $pax += ($val->total_adults + $val->total_child + $add_child) - $hotelChildren;
+                        } else {
+                            $pax += $val->total_adults;
+                        }
+                    }
+                    $mData[$val->service_name_id]['tents'] += $val->total_rooms;
+                    $mData[$val->service_name_id]['pax'] += $pax;
+                    $totalData[$val->service_name_id]['totalTents'] += $val->total_rooms;
+                    $totalData[$val->service_name_id]['totalPax'] += $pax;
+                }
+            }
             $MisData['data'][$checkDate] = $mData;
         }
         $MisData['total'] = $totalData;
@@ -12536,10 +13411,13 @@ class HotelController extends Controller
             $start_date = date("Y-m-d", strtotime($_GET['check_date']));
             $bookFrom = $_GET['book_from'];
             if ($bookFrom == 'online') {
-                $select = '(SUM(total_booked) - SUM(total_mmt_booking)) AS totBook';
+                $select = '(SUM(total_booked) - SUM(total_mmt_booking) - SUM(total_yatra_booking)) AS totBook';
+                // $select = '(SUM(total_booked) - SUM(total_mmt_booking)) AS totBook';
             } elseif ($bookFrom == 'mmt') {
                 $select = 'SUM(total_mmt_booking) AS totBook';
-            } elseif ($bookFrom == 'all') {
+            }elseif ($bookFrom == 'yatra') {
+                $select = 'SUM(total_yatra_booking) AS totBook';
+            }elseif ($bookFrom == 'all') {
                 $select = 'SUM(total_booked) AS totBook';
             }
         } else {
@@ -12609,10 +13487,13 @@ class HotelController extends Controller
                     foreach ($MasterInventory as $booked) {
                         $total_booked = 0;
                         if ($bookFrom == 'online') {
-                            $total_booked = $booked->total_booked - $booked->total_mmt_booking;
+                            // $total_booked = $booked->total_booked - $booked->total_mmt_booking;
+                            $total_booked = $booked->total_booked - $booked->total_mmt_booking - $booked->total_yatra_booking;
                         } elseif ($bookFrom == 'mmt') {
                             $total_booked = $booked->total_mmt_booking;
-                        } elseif ($bookFrom == 'all') {
+                        }elseif ($bookFrom == 'yatra') {
+                            $total_booked = $booked->total_yatra_booking;
+                        }elseif ($bookFrom == 'all') {
                             $total_booked = $booked->total_booked;
                         }
                         $roomData[$booked->date][$room['id']] = $total_booked;
@@ -12845,8 +13726,18 @@ class HotelController extends Controller
                             ->first();
                         $MmtOrders = ['totmmtBooked' => $MmtOrders->totmmtBooked ?? 0];
 
-                        $MisData[$data->date][$value] = array('total_actual_booked' => $OrderDetail['totBooked'] + $MmtOrders['totmmtBooked'], 'total_booked' => $data->total_booked);
-
+                        // $MisData[$data->date][$value] = array('total_actual_booked' => $OrderDetail['totBooked'] + $MmtOrders['totmmtBooked'], 'total_booked' => $data->total_booked);
+                        $YatraOrders = DB::table('yatra_order_masters')
+                            ->join('hotel_rooms', 'yatra_order_masters.RoomTypeCode', '=', 'hotel_rooms.yatra_room_id')
+                            ->select(DB::raw('SUM(yatra_order_masters.total_rooms) as totYatraBooked'))
+                            ->where('hotel_rooms.id', $key)
+                            ->where('yatra_order_masters.service_name_id', $hotelId)
+                            ->where('yatra_order_masters.start_date', '<=', $data->date)
+                            ->where('yatra_order_masters.end_date', '>', $data->date)
+                            ->where('yatra_order_masters.status', 'confirmed')
+                            ->first();
+                        $YatraOrders = ['totYatraBooked' => $YatraOrders->totYatraBooked ?? 0];
+                        $MisData[$data->date][$value] = array('total_actual_booked' => $OrderDetail['totBooked'] + $MmtOrders['totmmtBooked'] + $YatraOrders['totYatraBooked'], 'total_booked' => $data->total_booked);
 
                         if (!isset($MisData[$data->date]['Total'])) {
                             $MisData[$data->date]['Total'] = [
@@ -12856,6 +13747,7 @@ class HotelController extends Controller
                         }
 
                         $MisData[$data->date]['Total']['total_actual_booked'] += $OrderDetail['totBooked'] + $MmtOrders['totmmtBooked'];
+                        $MisData[$data->date]['Total']['total_actual_booked'] += $OrderDetail['totBooked'] + $MmtOrders['totmmtBooked'] + $YatraOrders['totYatraBooked'];
                         $MisData[$data->date]['Total']['total_booked'] += $data->total_booked;
 
                     }
@@ -13304,6 +14196,42 @@ class HotelController extends Controller
                     );
                 }
             }
+
+            $YatraOrders = DB::table('yatra_order_masters')
+                            ->whereIn('service_name_id', array_keys($HotelList))
+                            ->where('booking_date', 'LIKE', $check_date .'%')
+                            ->get();
+            if (!empty($YatraOrders->toArray())) {
+                foreach ($YatraOrders as $key => $value) {
+                    $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                    $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                    $days = round($difference / (60 * 60 * 24));
+                    $night = ($days == 0) ? 1 : $days;
+                    $status = ($value->status == 'cancelled') ? 'Cancelled' : 'Confirmed';
+                    $link = !empty($value->invoice) ? 1 : 0;
+
+                    $MisHotelData[] = array(
+                        'link' => $link,
+                        'invoice_id' => $value->order_id,
+                        'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                        'oderID' => $value->id,
+                        'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                        'guest_name' => $value->customer_name,
+                        'guest_phone' => $value->customer_phone,
+                        'guest_email' => $value->customer_email,
+                        'unit_name' => $value->service_name,
+                        'rooms' => $rooms,
+                        'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                        'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                        'nights' => $night,
+                        'total_amount' => $value->total_order_price,
+                        'order_type' => $value->booking_vendor_name,
+                        'status' => $status,
+                        'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                        'book_from' => 'ota_yatra'
+                    );
+                }
+            }
         }
         // echo "<pre>";print_r($MisHotelData);exit;
         return view('hotels.hotel-booking-report', compact('MisHotelData', 'check_date', 'report_type', 'MasterHotel', 'HotelId'));
@@ -13525,6 +14453,90 @@ class HotelController extends Controller
                         // 'sub_total' => $value->sub_total_price,
                         // 'gst' => $value->tax_amount,
                         // 'total_amount' => $value->total_order_price,
+                        'order_type' => $value->booking_vendor_name,
+                        'service_type' => ''
+                    );
+                    $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+                    $MisHotelData[$value->service_name_id]['total_book'] = (isset($MisHotelData[$value->service_name_id]['total_book'])) ? $MisHotelData[$value->service_name_id]['total_book'] + 1 : 1;
+                    $MisHotelData[$value->service_name_id]['total_occupancy'] = (isset($MisHotelData[$value->service_name_id]['total_occupancy'])) ? $MisHotelData[$value->service_name_id]['total_occupancy'] + $total_occ : $total_occ;
+                    $MisHotelData[$value->service_name_id]['total_rooms'] = (isset($MisHotelData[$value->service_name_id]['total_rooms'])) ? $MisHotelData[$value->service_name_id]['total_rooms'] + $value->total_rooms : $value->total_rooms;
+                    $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] = (isset($MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName])) ? $MisHotelData[$value->service_name_id]['rooms'][$value->RoomTypeName] + $value->total_rooms : $value->total_rooms;
+                    $MisHotelData[$value->service_name_id]['total_adult'] = (isset($MisHotelData[$value->service_name_id]['total_adult'])) ? $MisHotelData[$value->service_name_id]['total_adult'] + $total_occ : $total_occ;
+                    $MisHotelData[$value->service_name_id]['total_child'] = (isset($MisHotelData[$value->service_name_id]['total_child'])) ? $MisHotelData[$value->service_name_id]['total_child'] + $total_child : $total_child;
+                }
+            }
+                        $YatraOrders = DB::table('yatra_order_masters')
+                        ->whereIn('service_name_id', array_keys($HotelList))
+                        ->where('start_date', '<=', $check_date)
+                        ->where('end_date', '>', $check_date)
+                        ->where('status', 'confirmed')
+                        ->get();
+            if (!empty($YatraOrders->toArray())) {
+                foreach ($YatraOrders as $key => $value) {
+                    $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                    $total_occ = 0;
+                    $HotelRoom = HotelRoom::where('yatra_room_id', $value->RoomTypeCode)->first();
+                    $hotelChildren = $HotelRoom ? (int) $HotelRoom->children : 0;
+                    $room_response = json_decode($value->response, 1);
+                    $room_request = $room_response['Booking']['RoomStay']['Room'] ?? null;
+                    if ($value->total_rooms > 1 && is_array($room_request) && isset($room_request[0])) {
+                        foreach ($room_request as $roomno) {
+                            if (($roomno['Child'] ?? 0) > 0) {
+                                $add_child = 0;
+                                if (isset($roomno['Age']) && is_array($roomno['Age'])) {
+                                    $filter_res = array_filter($roomno['Age'], function($n) { return $n > 6; });
+                                    if (!empty($filter_res)) { $add_child = count($filter_res); }
+                                } elseif (isset($roomno['Age'])) {
+                                    $add_child = ($roomno['Age'] > 6) ? (int) ($roomno['Child'] ?? 0) : 0;
+                                }
+                                if ($roomno['Child'] < $hotelChildren || $hotelChildren == 0) {
+                                    $total_occ += ($roomno['Adult'] ?? 0) + $add_child;
+                                } else {
+                                    $total_occ += (($roomno['Adult'] ?? 0) + $roomno['Child'] + $add_child) - $hotelChildren;
+                                }
+                            } else {
+                                $total_occ += ($roomno['Adult'] ?? 0);
+                            }
+                        }
+                    } else {
+                        if ($value->total_child > 0 && is_array($room_request)) {
+                            $add_child = 0;
+                            if (isset($room_request['Age']) && is_array($room_request['Age'])) {
+                                $filter_res = array_filter($room_request['Age'], function($n) { return $n > 6; });
+                                if (!empty($filter_res)) { $add_child = count($filter_res); }
+                            } elseif (isset($room_request['Age'])) {
+                                $add_child = ($room_request['Age'] > 6) ? (int) ($room_request['Child'] ?? 0) : 0;
+                            }
+                            $total_occ = ($value->total_adults + $value->total_child + $add_child) - $hotelChildren;
+                        } else {
+                            $total_occ = $value->total_adults;
+                        }
+                    }
+                    $total_child = $value->total_guests - $total_occ;
+
+                    $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                    $days = round($difference / (60 * 60 * 24));
+                    $night = ($days == 0) ? 1 : $days;
+
+                    $MisHotelData[$value->service_name_id]['data'][] = array(
+                        'link' => 0,
+                        'invoice_id' => $value->order_id,
+                        'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                        'oderID' => $value->id,
+                        'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                        'guest_name' => $value->customer_name,
+                        'guest_phone' => $value->customer_phone,
+                        'guest_email' => $value->customer_email,
+                        'sr_citizen' => 0,
+                        'pickup' => 'No',
+                        'unit_name' => $value->service_name,
+                        'rooms' => $rooms,
+                        'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                        'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                        'nights' => $night,
+                        'occupancy' => $total_occ,
+                        'total_adult' => $total_occ,
+                        'total_child' => $total_child,
                         'order_type' => $value->booking_vendor_name,
                         'service_type' => ''
                     );
@@ -13796,6 +14808,42 @@ class HotelController extends Controller
                     );
                 }
             }
+            $YatraOrders = DB::table('yatra_order_masters')
+                        ->whereIn('service_name_id', array_keys($HotelList))
+                        ->where('booking_date', 'LIKE', $check_date .'%')
+                        ->where('status', 'confirmed')
+                        ->get();
+            if (!empty($YatraOrders->toArray())) {
+                foreach ($YatraOrders as $key => $value) {
+                    $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                    $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                    $days = round($difference / (60 * 60 * 24));
+                    $night = ($days == 0) ? 1 : $days;
+                    $status = ($value->status == 'cancelled') ? 'Cancelled , ('. date("d-M-Y", strtotime($value->cancel_date)) .')' : 'Confirmed';
+
+                    $MisHotelData[] = array(
+                        'link' => 0,
+                        'invoice_id' => $value->order_id,
+                        'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                        'oderID' => $value->id,
+                        'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                        'guest_name' => $value->customer_name,
+                        'guest_phone' => $value->customer_phone,
+                        'guest_email' => $value->customer_email,
+                        'unit_name' => $value->service_name,
+                        'rooms' => $rooms,
+                        'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                        'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                        'nights' => $night,
+                        'total_amount' => $value->total_order_price,
+                        'order_type' => $value->booking_vendor_name,
+                        'status' => $status,
+                        'occupancy' => 0,
+                        'total_adult' => 0,
+                        'total_child' => 0,
+                    );
+                }
+            }
         }
         // echo "<pre>";print_r($MisHotelData);exit;
         return view('hotels.hotel-roomstay-report', compact('MisHotelData', 'check_date', 'report_type', 'MasterHotel', 'HotelId'));
@@ -13921,6 +14969,42 @@ class HotelController extends Controller
                     'order_type' => $value->booking_vendor_name,
                     'cancel_voucher' => $value->cancel_voucher,
                     'platform' => 'ota'
+                );
+                $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
+            }
+        }
+        $YatraOrders = DB::table('yatra_order_masters')
+                    ->whereIn('service_name_id', array_keys($HotelList))
+                    ->whereBetween('cancel_date', [$start_date .' 00:00:00', $end_date .' 23:59:59'])
+                    ->where('status', 'cancelled')
+                    ->orderBy('cancel_date', 'DESC')
+                    ->get();
+        if (!empty($YatraOrders->toArray())) {
+            foreach ($YatraOrders as $key => $value) {
+                $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                $days = round($difference / (60 * 60 * 24));
+                $night = ($days == 0) ? 1 : $days;
+
+                $MisHotelData[$value->service_name_id]['data'][] = array(
+                    'invoice_id' => $value->order_id,
+                    'oderID' => $value->id,
+                    'book_date' => date("d-M-Y", strtotime($value->booking_date)),
+                    'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                    'cancel_time' => date("h:i a", strtotime($value->last_modified_time)),
+                    'guest_name' => $value->customer_name,
+                    'guest_phone' => $value->customer_phone,
+                    'guest_email' => $value->customer_email,
+                    'unit_name' => $value->service_name,
+                    'rooms' => $rooms,
+                    'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                    'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                    'nights' => $night,
+                    'total_amount' => $value->total_order_price,
+                    'refund_amount' => $value->refund_amount,
+                    'order_type' => $value->booking_vendor_name,
+                    'cancel_voucher' => $value->cancel_voucher,
+                    'platform' => 'ota_yatra'
                 );
                 $MisHotelData[$value->service_name_id]['name'] = $value->service_name;
             }
@@ -14095,7 +15179,8 @@ class HotelController extends Controller
                             'total_offline_completed' => 0,
                             'total_offline_pending' => 0,
                             'total_tour_booking' => 0,
-                            'total_mmt_booking' => 0
+                            'total_mmt_booking' => 0,
+                            'total_yatra_booking' => 0,
                         ];
                         $PricingData = HotelRoomPricing::where(['hotel_id' => $MasterHotel->id, 'room_id' => $value->id, 'start_date' => $date])->first();
                         if (!empty($PricingData)) {
@@ -14153,6 +15238,8 @@ class HotelController extends Controller
                                             </AvailRateUpdate>
                                         </AvailRateUpdateRQ>';
                             DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $value->id ."', '". $value->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') ."', 'rate', '". $total_available ."', '". $date ."')");
+
+                            DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $value->id ."', '". $value->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') ."', 'rate', '". $total_available ."', '". $date ."')");
                         }
                         if (!empty($MasterHotel->ctp_hotel_id) && !empty($value->ctp_room_id)) {
                             $closed = "Open";
@@ -14276,7 +15363,8 @@ class HotelController extends Controller
                                     'total_offline_completed' => 0,
                                     'total_offline_pending' => 0,
                                     'total_tour_booking' => 0,
-                                    'total_mmt_booking' => 0
+                                    'total_mmt_booking' => 0,
+                                    'total_yatra_booking' => 0,
                                 ];
                                 $PricingData = HotelRoomPricing::where(['hotel_id' => $MasterHotel->id, 'room_id' => $value->id, 'start_date' => $date])->first();
                                 if (!empty($PricingData)) {
@@ -14334,6 +15422,8 @@ class HotelController extends Controller
                                                     </AvailRateUpdate>
                                                 </AvailRateUpdateRQ>';
                                     DB::insert("INSERT INTO `mmt_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('custom_inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->mmt_hotel_id ."', '". $value->id ."', '". $value->mmt_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $total_available ."', '". $date ."')");
+
+                                    DB::insert("INSERT INTO `yatra_availability_logs`(`request_source`, `vendor_id`, `hotel_id`, `hotel_code`, `room_id`, `room_code`, `request_data`, `status`, `created_at`, `request_type`, `quantity`, `date`) VALUES ('custom_inventory_cron', '". $MasterHotel->vender_id ."', '". $MasterHotel->id ."', '". $MasterHotel->yatra_hotel_id ."', '". $value->id ."', '". $value->yatra_room_id . "', '". $Xml ."', '0', '" . date('Y-m-d H:i:s') . "', 'rate', '". $total_available ."', '". $date ."')");
                                 }
                                 if (!empty($MasterHotel->ctp_hotel_id) && !empty($value->ctp_room_id)) {
                                     $closed = "Open";
