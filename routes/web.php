@@ -117,7 +117,8 @@ Route::group(['middleware' => ['auth', 'hotel']], function() {
     Route::get('hotel-room-night-report', 'HotelController@hotelRoomNightReport')->name('hotel-room-night-report');
     Route::get('hotel-pax-report', 'HotelController@hotelPaxReport')->name('hotel-pax-report');
     Route::get('hotel-gst-report', 'HotelController@hotelGstReport')->name('hotel-gst-report');
-
+    #Route::get('yatra-booking-sync', 'IntegrationController@yatraBookingSync')->name('yatra-booking-sync');
+    #Route::post('yatra-booking-sync', 'IntegrationController@syncYatraBookings')->name('yatra-booking-sync-request');
     Route::get('inventory-comparison-report', 'HotelController@bookingComarisonReport')->name('inventory-comparison-report');
 
     // Hall Orders

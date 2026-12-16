@@ -42,7 +42,9 @@ $vendor_id = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor
                         @if (Auth::user()->access_type == 'superadmin' || in_array('hotel', $services))
                             <li>
                                 <a href="{{ url('hotel-orders') }}">Hotel Orders</a>
+                                
                             </li>
+                            <!-- <li> <a href="{{ url('yatra-booking-sync') }}">Yatra Booking Sync</a> </li> -->
                             @if (Auth::user()->access_type == 'vendor' && in_array('hotel', $services))
                             <li>
                                 <a href="{{ url('offline-order') }}">Hotel Offline Order</a>
@@ -94,6 +96,7 @@ $vendor_id = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor
                         @if (Auth::user()->access_type == 'vendor' && in_array('caravan', $services))
                         <li> <a href="{{ url('caravan-offline-order') }}">Caravan Offline Order</a> </li>
                         @endif
+
                     </ul>
                 </li>
                 <li>
@@ -111,6 +114,7 @@ $vendor_id = (Auth::user()->role == 2) ? Auth::user()->id : Auth::user()->vendor
                         <li> <a href="{{ url('hotel-cancel-report') }}">Hotel Cancel Report</a> </li>
                         <li> <a href="{{ url('agent-hotel-report') }}">Agent Hotel Report</a> </li>
                         <li> <a href="{{ url('hotel-mmt-report') }}">MMT Boooking Report</a> </li>
+                        <li> <a href="{{ url('hotel-yatra-report') }}">Yatra Booking Report</a> </li>
                         <li> <a href="{{ url('hotel-gst-report') }}">Hotel GST Report</a> </li>
                         <li> <a href="{{ url('inventory-comparison-report') }}">Inventory Comparison Report</a> </li>
                         @endif
