@@ -521,12 +521,16 @@ class YatraController extends Controller
     public function syncYatraDham($Data){
         require_once public_path('paytm_lib/config_paytm.php');
         if(PAYTM_ENVIRONMENT == 'PROD') {
-            $serverUrl = 'https://li.ydrooms.space/api/otdc/fetch_update_data';
-            $channel_token = 'a480459a8f467d6e211b8b5cm';
+            $serverUrl = 'https://pms.yatradham.org/api/otdc/fetch_update_data';
+            $channel_token = 'ef142cab38cbb2e8d923968d18a6a1351d5f9b377d21c98514e74225e78143d9';
         } else {
             $serverUrl = 'https://li.ydrooms.space/api/otdc/fetch_update_data';
             $channel_token = 'a480459a8f467d6e211b8b5cm';
         }
+
+        $serverUrl = 'https://pms.yatradham.org/api/otdc/fetch_update_data';
+        $channel_token = 'ef142cab38cbb2e8d923968d18a6a1351d5f9b377d21c98514e74225e78143d9';
+        
         $headers = [
             'Content-Type: application/xml',
             'Accept: application/xml',
