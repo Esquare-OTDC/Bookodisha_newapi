@@ -170,4 +170,5 @@ Route::group(['prefix' => 'yatra-dham'], function () {
     // cron job routes
     Route::get('update-inventory', 'YatraDham\YatraController@yatraDhamUpdates');
     Route::get('hotel-rooms-details', 'YatraDham\YatraController@getHotelRoomsDetails');
+    Route::get('get-hotels', 'YatraDham\YatraController@getHotels')->middleware('YatraDhamAccess');
 });

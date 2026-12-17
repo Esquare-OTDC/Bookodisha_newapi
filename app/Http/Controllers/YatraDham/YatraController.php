@@ -540,6 +540,8 @@ class YatraController extends Controller
         $connection = curl_init();
         //set the server we are using (could be Sandbox or Production server)
         curl_setopt($connection, CURLOPT_URL, $serverUrl);
+        // send User-Agent
+        curl_setopt($connection, CURLOPT_USERAGENT, 'OTDC-ChannelManager/1.0');
         //stop CURL from verifying the peer's certificate
         curl_setopt($connection, CURLOPT_SSL_VERIFYPEER, 0);
         curl_setopt($connection, CURLOPT_SSL_VERIFYHOST, 0);
@@ -713,6 +715,46 @@ class YatraController extends Controller
             return response()->json([
                 'status'  => false,
                 'message' => 'Error occurred while fetching room inventory.',
+            ], 500);
+        }
+    }
+
+    /**
+     * Fetch all YatraDham-mapped hotels with their hotel name and hotel code.
+     */
+    public function getHotels(Request $request)
+    {
+        try {
+            $hotels = DB::table('master_hotels')
+                ->select('name', 'yatra_hotel_id')
+                ->whereNotNull('yatra_hotel_id')
+                ->where('yatra_hotel_id', '!=', '')
+                ->orderBy('name', 'asc')
+                ->get();
+
+            if ($hotels->isEmpty()) {
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'No hotels found.',
+                ], 404);
+            }
+
+            $data = $hotels->map(function ($hotel) {
+                return [
+                    'hotel_name' => $hotel->name,
+                    'hotel_code' => $hotel->yatra_hotel_id,
+                ];
+            })->values();
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Hotels fetched successfully.',
+                'data'    => $data,
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Error occurred while fetching hotels.',
             ], 500);
         }
     }
