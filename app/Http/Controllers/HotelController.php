@@ -13995,6 +13995,44 @@ class HotelController extends Controller
                         $MisHotelData[$id]['rooms'] = $OrderDetail;
                     }
                 }
+
+                $YatraOrders = DB::table('yatra_order_masters')
+                            ->whereIn('service_name_id', array_keys($HotelList))
+                            ->where('start_date', '<=', $check_date)
+                            ->where('end_date', '>', $check_date)
+                            ->where('status', 'confirmed')
+                            ->get();
+                if (!empty($YatraOrders->toArray())) {
+                foreach ($YatraOrders as $key => $value) {
+                    $rooms = $value->total_rooms .' '. $value->RoomTypeName;
+                    $difference = strtotime($value->end_date) - strtotime($value->start_date);
+                    $days = round($difference / (60 * 60 * 24));
+                    $night = ($days == 0) ? 1 : $days;
+                    $status = ($value->status == 'cancelled') ? 'Cancelled' : 'Confirmed';
+                    $link = !empty($value->invoice) ? 1 : 0;
+
+                    $MisHotelData[] = array(
+                        'link' => $link,
+                        'invoice_id' => $value->order_id,
+                        'invoice_slno' => !empty($value->invoice_id) ? $value->invoice_id : 'N/A',
+                        'oderID' => $value->id,
+                        'book_date' => date("d-M-Y h:i a", strtotime($value->booking_date)),
+                        'guest_name' => $value->customer_name,
+                        'guest_phone' => $value->customer_phone,
+                        'guest_email' => $value->customer_email,
+                        'unit_name' => $value->service_name,
+                        'rooms' => $rooms,
+                        'check_in' => date("d-M-Y", strtotime($value->start_date)),
+                        'check_out' => date("d-M-Y", strtotime($value->end_date)),
+                        'nights' => $night,
+                        'total_amount' => $value->total_order_price,
+                        'order_type' => $value->booking_vendor_name,
+                        'status' => $status,
+                        'cancel_date' => date("d-M-Y", strtotime($value->cancel_date)),
+                        'book_from' => 'ota_yatra'
+                    );
+                }
+            }
                 $MmtOrders = DB::table('mmt_order_masters')
                             ->whereIn('service_name_id', array_keys($HotelList))
                             ->where('start_date', '<=', $check_date)
@@ -14198,7 +14236,7 @@ class HotelController extends Controller
             }
 
             $YatraOrders = DB::table('yatra_order_masters')
-                            ->whereIn('service_name_id', array_keys($HotelList))
+                            ->whereIn('service_name_id', array_keys($MasterList))
                             ->where('booking_date', 'LIKE', $check_date .'%')
                             ->get();
             if (!empty($YatraOrders->toArray())) {
