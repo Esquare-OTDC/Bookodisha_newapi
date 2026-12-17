@@ -502,7 +502,7 @@ class YatraController extends Controller
                  $response[] = $resp;
                  $response['json_decode'][] = json_decode($resp, 1);
                  $yatra_response = json_decode($resp, 1);
-                // Log::info('Yatra Inventory Update Response: ' . json_encode($response));
+                 Log::info('Yatra Inventory Update Response: ' . json_encode($response));
                 if($yatra_response['SuccessRS']['status'] == 'success'){
                     
                     DB::table('yatra_availability_logs')->where('id', $log->id)->update(['status' => '1', 'response' => $yatra_response]);
